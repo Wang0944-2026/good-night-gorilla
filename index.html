@@ -1,0 +1,2213 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Good Night Gorilla" />
+  <title>Good Night, Gorilla｜小一英語繪本四堂課 iPad 互動遊戲</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Safe semantic theme tokens WITHOUT declaring :root variables */
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--background, #f4f6fb);
+      color: var(--foreground, #1e293b);
+      font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .font-kid {
+      font-family: "Chalkboard SE", "Arial Rounded MT Bold", "Hiragino Maru Gothic ProN", ui-rounded, "PingFang TC", system-ui, sans-serif;
+      letter-spacing: 0.015em;
+    }
+
+    button, [role="button"], .tap-target {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .surface-card {
+      background-color: var(--card, #ffffff);
+      border: 1px solid var(--border, #e2e8f0);
+      color: var(--foreground, #1e293b);
+    }
+
+    .surface-subtle {
+      background-color: var(--content, #f8fafc);
+      border: 1px solid var(--card-border, #e2e8f0);
+    }
+
+    .text-muted {
+      color: var(--muted-foreground, #64748b);
+    }
+
+    .border-token {
+      border-color: var(--border, #e2e8f0);
+    }
+
+    .tab-btn {
+      background-color: var(--card, #ffffff);
+      border: 1.5px solid var(--border, #cbd5e1);
+      color: var(--foreground, #334155);
+      transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background-color: #1e3a8a;
+      border-color: #1e3a8a;
+      color: #ffffff;
+      box-shadow: 0 6px 16px -6px rgba(30, 58, 138, 0.55);
+    }
+
+    .toggle-pill {
+      background-color: var(--card, #ffffff);
+      border: 1.5px solid var(--border, #cbd5e1);
+      color: var(--foreground, #334155);
+      transition: all 0.15s ease;
+    }
+
+    .toggle-pill.on {
+      background-color: #fef3c7;
+      border-color: #f59e0b;
+      color: #78350f;
+    }
+
+    .toggle-pill.on-blue {
+      background-color: #dbeafe;
+      border-color: #3b82f6;
+      color: #1e3a8a;
+    }
+
+    /* Sight-word cue highlight */
+    .cue-mark {
+      background: linear-gradient(transparent 58%, #fde047 58%, #fde047 96%, transparent 96%);
+      color: #b45309;
+      font-weight: 900;
+      padding: 0 1px;
+      border-radius: 3px;
+    }
+
+    .dark-stage .cue-mark {
+      background: linear-gradient(transparent 62%, rgba(250, 204, 21, 0.5) 62%, rgba(250, 204, 21, 0.5) 98%, transparent 98%);
+      color: #fef08a;
+    }
+
+    /* Nighttime bedroom stage for Lesson 3 */
+    .dark-stage {
+      background: radial-gradient(circle at 82% 14%, #1e3a8a 0%, #0f172a 48%, #090e1a 100%);
+      color: #f8fafc;
+      border: 1px solid #334155;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .twinkle-star {
+      animation: twinkle 2.8s ease-in-out infinite;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.35; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.18); }
+    }
+
+    @keyframes gentle-shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px) rotate(-1.5deg); }
+      40% { transform: translateX(7px) rotate(1.5deg); }
+      60% { transform: translateX(-5px) rotate(-1deg); }
+      80% { transform: translateX(5px) rotate(1deg); }
+    }
+
+    .shake {
+      animation: gentle-shake 0.42s ease-in-out;
+    }
+
+    @keyframes pop-in {
+      0% { transform: scale(0.88); opacity: 0.5; }
+      65% { transform: scale(1.05); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .pop-in {
+      animation: pop-in 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes float-zzz {
+      0% { transform: translateY(4px) scale(0.9); opacity: 0; }
+      35% { opacity: 1; }
+      100% { transform: translateY(-20px) scale(1.12); opacity: 0; }
+    }
+
+    .zzz-badge {
+      animation: float-zzz 1.9s ease-out infinite;
+    }
+
+    @keyframes march {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-6px) rotate(2deg); }
+    }
+
+    .march-anim {
+      animation: march 0.9s ease-in-out infinite;
+    }
+
+    /* Cage bars positioned cleanly over the animal window */
+    .cage-bars {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      justify-content: space-evenly;
+      pointer-events: none;
+      transition: transform 0.55s cubic-bezier(0.34, 1.35, 0.64, 1), opacity 0.45s ease;
+    }
+
+    .cage-bar {
+      width: 8px;
+      height: 100%;
+      border-radius: 999px;
+      box-shadow: inset -2px 0 3px rgba(0,0,0,0.22), 2px 0 4px rgba(0,0,0,0.12);
+    }
+
+    .cage-unlocked .cage-bars {
+      transform: translateY(-108%);
+      opacity: 0;
+    }
+
+    .key-btn {
+      transition: transform 0.16s ease, box-shadow 0.2s ease, opacity 0.25s ease;
+    }
+
+    .key-btn.selected {
+      transform: translateY(-6px) scale(1.05);
+      box-shadow: 0 0 0 4px #facc15, 0 12px 24px -8px rgba(15, 23, 42, 0.35);
+    }
+
+    .key-btn.used {
+      opacity: 0.35;
+      transform: scale(0.94);
+    }
+
+    /* Flashlight spot */
+    .flash-spot {
+      background: radial-gradient(circle at center, #1e293b 0%, #0b1120 78%);
+      border: 2px solid #334155;
+      transition: border-color 0.25s ease, transform 0.15s ease, box-shadow 0.25s ease;
+    }
+
+    .flash-spot.lit-correct {
+      background: radial-gradient(circle at 50% 48%, #fef9c3 0%, #fde047 36%, #f59e0b 68%, #1e293b 100%);
+      border-color: #facc15;
+      box-shadow: 0 0 28px rgba(250, 204, 21, 0.55);
+    }
+
+    .flash-spot.lit-wrong {
+      background: radial-gradient(circle at 50% 48%, #e2e8f0 0%, #94a3b8 42%, #1e293b 95%);
+      border-color: #94a3b8;
+    }
+
+    /* Faint moonlight silhouette peeking in dark bedroom (Lesson 3 Mode A) */
+    .moon-silhouette {
+      filter: brightness(0.18) saturate(0.2) contrast(1.25) drop-shadow(0 0 3px rgba(148, 163, 184, 0.5));
+      opacity: 0.72;
+    }
+
+    /* Lesson 4 3D flip card — bulletproof across Chrome & iPad Safari */
+    .flip-perspective {
+      perspective: 1100px;
+    }
+
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      min-height: 295px;
+      transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .flip-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 1.5rem;
+      transition: opacity 0.2s ease;
+    }
+
+    .flip-front {
+      transform: rotateY(0deg);
+      z-index: 2;
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .flip-back {
+      transform: rotateY(180deg);
+      z-index: 1;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .flip-inner.is-flipped .flip-front {
+      z-index: 1;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .flip-inner.is-flipped .flip-back {
+      z-index: 2;
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Wheel smooth spin */
+    .wheel-svg-rotator {
+      transform-origin: 180px 180px;
+      transition: transform 2.6s cubic-bezier(0.16, 0.88, 0.24, 1);
+      will-change: transform;
+    }
+
+    /* Subtle teacher drawer arrow */
+    details > summary {
+      list-style: none;
+      cursor: pointer;
+    }
+    details > summary::-webkit-details-marker {
+      display: none;
+    }
+    details[open] .chevron {
+      transform: rotate(90deg);
+    }
+    .chevron {
+      transition: transform 0.18s ease;
+    }
+
+    /* Custom subtle scrollbar for mobile tab strip */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Key silver texture */
+    .silver-key {
+      background: linear-gradient(135deg, #f1f5f9 0%, #cbd5e1 52%, #e2e8f0 100%);
+      border-color: #64748b !important;
+      color: #0f172a !important;
+    }
+
+    /* Button press feedback */
+    .pressable:active {
+      transform: scale(0.96);
+    }
+
+    @media (max-width: 639px) {
+      .flip-inner {
+        min-height: 260px;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-full">
+  <div class="max-w-5xl mx-auto px-3 sm:px-5 py-3 sm:py-4 space-y-3">
+
+    <!-- Header & Global Controls -->
+    <header class="surface-card rounded-2xl p-3 sm:px-4 sm:py-3 shadow-sm">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 text-xl" style="background: linear-gradient(135deg, #1e3a8a, #312e81); color: #fde047;">
+            🌙
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-base sm:text-lg font-extrabold leading-tight truncate">
+              Good Night, Gorilla｜四堂課 iPad 互動遊戲
+            </h1>
+            <p class="text-xs text-muted truncate">
+              老師單台 iPad 帶玩專用・點選大按鈕即可操作・免連網離線可用
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <button id="toggle-sound" type="button" class="toggle-pill on pressable rounded-xl px-2.5 py-2 text-xs font-bold flex items-center gap-1 min-h-[38px]">
+            <span id="icon-sound">🔊</span><span>音效開</span>
+          </button>
+          <button id="toggle-slow" type="button" class="toggle-pill on-blue pressable rounded-xl px-2.5 py-2 text-xs font-bold flex items-center gap-1 min-h-[38px]">
+            <span>🐢</span><span id="label-slow">慢速發音</span>
+          </button>
+          <button id="toggle-hint" type="button" class="toggle-pill pressable rounded-xl px-2.5 py-2 text-xs font-bold flex items-center gap-1 min-h-[38px]">
+            <span>💡</span><span id="label-hint">認字提示關</span>
+          </button>
+          <button id="toggle-case" type="button" class="toggle-pill pressable rounded-xl px-2.5 py-2 text-xs font-bold flex items-center gap-1 min-h-[38px]">
+            <span class="font-kid text-sm leading-none">Aa</span><span id="label-case">小寫</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 Lesson Navigation Tabs -->
+      <nav class="mt-3 flex gap-2 overflow-x-auto no-scrollbar pb-0.5" aria-label="課程遊戲切換">
+        <button type="button" data-tab="1" class="tab-btn active pressable shrink-0 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold flex items-center gap-1.5 min-h-[42px]">
+          <span>🎧</span><span>第1堂 聽音找朋友</span>
+        </button>
+        <button type="button" data-tab="2" class="tab-btn pressable shrink-0 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold flex items-center gap-1.5 min-h-[42px]">
+          <span>🗝️</span><span>第2堂 鑰匙開籠子</span>
+        </button>
+        <button type="button" data-tab="3" class="tab-btn pressable shrink-0 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold flex items-center gap-1.5 min-h-[42px]">
+          <span>🔦</span><span>第3堂 黑暗手電筒</span>
+        </button>
+        <button type="button" data-tab="4" class="tab-btn pressable shrink-0 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold flex items-center gap-1.5 min-h-[42px]">
+          <span>🎡</span><span>第4堂 晚安大轉盤</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- Main Game Container -->
+    <main>
+      <!-- ================= LESSON 1 ================= -->
+      <section id="lesson-1" class="space-y-3">
+        <details class="surface-card rounded-xl px-3.5 py-2 text-xs">
+          <summary class="flex items-center justify-between font-bold">
+            <span>👩‍🏫 老師單台 iPad 帶玩步驟（第 1 堂・聽音辨圖＋初見字形）</span>
+            <span class="chevron text-muted">▶</span>
+          </summary>
+          <div class="pt-2 mt-2 border-t border-token text-muted leading-relaxed space-y-1">
+            <p>1. 老師點喇叭播放 <strong class="text-[var(--foreground,#1e293b)]">Good night, ____!</strong>，全班一起邊做該動物動作邊覆誦。</p>
+            <p>2. 抽 1 位小幫手上來（或老師蹲到座位旁）點選 iPad 上的正確動物；台下同學用雙手比「圈圈 ⭕」或幫他小聲提醒。</p>
+            <p>3. 答對後會出現 Zzz 晚安動畫，老師掌控節奏按「<strong class="text-[var(--foreground,#1e293b)]">下一位小幫手</strong>」換人。</p>
+          </div>
+        </details>
+
+        <div class="surface-card rounded-2xl p-3 sm:p-5 shadow-sm space-y-4">
+          <!-- Mode & Progress Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-token">
+            <div class="flex flex-wrap gap-1.5">
+              <button id="l1-mode-3" type="button" class="toggle-pill on-blue pressable rounded-xl px-3 py-1.5 text-xs font-bold min-h-[36px]">
+                第1堂焦點 3 隻
+              </button>
+              <button id="l1-mode-6" type="button" class="toggle-pill pressable rounded-xl px-3 py-1.5 text-xs font-bold min-h-[36px]">
+                挑戰全部 6 隻
+              </button>
+            </div>
+            <div class="flex items-center gap-2">
+              <div id="l1-stars" class="flex items-center gap-1 text-lg" aria-label="星星進度"></div>
+              <span id="l1-round-text" class="text-xs font-bold text-muted tabular-nums">1 / 6</span>
+            </div>
+          </div>
+
+          <!-- Prompt Box -->
+          <div id="l1-stage" class="space-y-4">
+            <div class="surface-subtle rounded-2xl p-3 sm:p-4 text-center space-y-2">
+              <div class="flex flex-col sm:flex-row items-center justify-center gap-2.5 sm:gap-4">
+                <button id="l1-speak-btn" type="button" class="pressable rounded-2xl px-5 py-3 text-sm sm:text-base font-extrabold shadow-sm flex items-center gap-2 min-h-[56px]" style="background-color:#2563eb; color:#ffffff;">
+                  <span class="text-xl">🔊</span>
+                  <span>聽聽看！Good night, ___!</span>
+                </button>
+                <div class="flex flex-col items-center sm:items-start">
+                  <span class="text-xs text-muted font-medium">幫我找這隻動物：</span>
+                  <div id="l1-target-word" class="font-kid text-3xl sm:text-5xl font-black tracking-wide leading-tight">gorilla</div>
+                </div>
+              </div>
+              <p id="l1-feedback" class="text-sm sm:text-base font-bold min-h-[24px] text-muted">
+                點一下對應的動物，跟牠說晚安！
+              </p>
+            </div>
+
+            <!-- Animal Cards -->
+            <div id="l1-options" class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4"></div>
+
+            <!-- Next Helper Action -->
+            <div class="flex justify-center min-h-[58px] items-center">
+              <button id="l1-next-btn" type="button" class="hidden pressable rounded-2xl px-7 py-3 text-base sm:text-lg font-extrabold shadow-md min-h-[56px]" style="background-color:#16a34a; color:#ffffff;">
+                👉 下一位小幫手
+              </button>
+            </div>
+          </div>
+
+          <!-- Celebration Banner -->
+          <div id="l1-done" class="hidden text-center py-6 space-y-4 pop-in">
+            <div class="text-5xl">🌙⭐🎉</div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold">太棒了！全部動物都去睡覺囉！</h2>
+            <p class="font-kid text-xl font-bold" style="color:#2563eb;">Good night, everyone!</p>
+            <div class="flex flex-wrap justify-center gap-3 pt-2">
+              <button id="l1-replay-btn" type="button" class="pressable rounded-2xl px-6 py-3 text-base font-extrabold min-h-[54px]" style="background-color:#2563eb; color:#ffffff;">
+                🔄 再玩一輪
+              </button>
+              <button id="l1-try-all-btn" type="button" class="pressable rounded-2xl px-6 py-3 text-base font-extrabold min-h-[54px]" style="background-color:#f59e0b; color:#ffffff;">
+                🚀 挑戰全部 6 隻
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= LESSON 2 ================= -->
+      <section id="lesson-2" class="hidden space-y-3">
+        <details class="surface-card rounded-xl px-3.5 py-2 text-xs">
+          <summary class="flex items-center justify-between font-bold">
+            <span>👩‍🏫 老師單台 iPad 帶玩步驟（第 2 堂・偷鑰匙開籠配對）</span>
+            <span class="chevron text-muted">▶</span>
+          </summary>
+          <div class="pt-2 mt-2 border-t border-token text-muted leading-relaxed space-y-1">
+            <p>1. 先用「<strong class="text-[var(--foreground,#1e293b)]">彩色鑰匙</strong>」讓全班看懂規則：每輪 1 位學生上來 <strong class="text-[var(--foreground,#1e293b)]">先點 1 把鑰匙 → 再點對應的籠子</strong>開鎖！</p>
+            <p>2. 鑰匙拿對後，全班一起喊「<strong class="text-[var(--foreground,#1e293b)]">Click! Good night, ___!</strong>」幫動物溜出來。</p>
+            <p>3. 熟悉後馬上切換成「<strong class="text-[var(--foreground,#1e293b)]">銀色鑰匙（純看字）</strong>」，並開啟上方 💡「認字提示」，一起找 <strong class="text-[var(--foreground,#1e293b)]">Go / Gi-ff</strong> 等線索！</p>
+          </div>
+        </details>
+
+        <div class="surface-card rounded-2xl p-3 sm:p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-token">
+            <div class="flex flex-wrap gap-1.5">
+              <button id="l2-mode-color" type="button" class="toggle-pill on-blue pressable rounded-xl px-3 py-1.5 text-xs font-bold min-h-[36px]">
+                🎨 彩色鑰匙（初階提示）
+              </button>
+              <button id="l2-mode-silver" type="button" class="toggle-pill pressable rounded-xl px-3 py-1.5 text-xs font-bold min-h-[36px]">
+                🔑 銀色鑰匙（進階純看字）
+              </button>
+              <button id="l2-key-tts" type="button" class="toggle-pill on pressable rounded-xl px-3 py-1.5 text-xs font-bold min-h-[36px]">
+                🔊 點鑰匙發音：開
+              </button>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="l2-count" class="text-xs font-extrabold px-2.5 py-1 rounded-lg surface-subtle tabular-nums">已開鎖 0 / 6</span>
+              <button id="l2-shuffle-btn" type="button" class="toggle-pill pressable rounded-xl px-2.5 py-1.5 text-xs font-bold min-h-[36px]">
+                🔀 洗牌重開
+              </button>
+            </div>
+          </div>
+
+          <p id="l2-feedback" class="text-center text-sm sm:text-base font-bold py-2 px-3 rounded-xl surface-subtle min-h-[38px] leading-snug">
+            先點選下面一把鑰匙 🗝️，再點上方對應的動物籠子！
+          </p>
+
+          <!-- Top 6 Cages Grid -->
+          <div id="l2-cages" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3.5"></div>
+
+          <!-- Bottom 6 Keys Tray -->
+          <div class="surface-subtle rounded-2xl p-3 space-y-2">
+            <div class="flex items-center justify-between text-xs font-bold text-muted px-1">
+              <span>🗝️ 大猩猩偷來的鑰匙串（點選一把鑰匙）：</span>
+              <span id="l2-selected-badge" class="hidden px-2 py-0.5 rounded-full text-xs font-extrabold" style="background:#fef08a; color:#713f12;"></span>
+            </div>
+            <div id="l2-keys" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+          </div>
+
+          <!-- Parade Celebration -->
+          <div id="l2-done" class="hidden rounded-2xl p-4 sm:p-5 text-center space-y-3 pop-in" style="background: linear-gradient(135deg, #1e3a8a, #312e81); color: #ffffff;">
+            <div class="text-sm font-bold tracking-wider" style="color:#fde047;">🌙 全員逃脫成功！</div>
+            <h2 class="text-xl sm:text-2xl font-extrabold">動物大遊行！全體出動！</h2>
+            <div id="l2-parade" class="flex items-end justify-center gap-1 sm:gap-2 overflow-x-auto py-2"></div>
+            <div class="flex flex-wrap justify-center gap-2.5 pt-1">
+              <button id="l2-goodnight-zoo" type="button" class="pressable rounded-2xl px-5 py-2.5 text-sm sm:text-base font-extrabold min-h-[50px]" style="background:#facc15; color:#1e293b;">
+                🌙 Good night, zoo!
+              </button>
+              <button id="l2-challenge-silver" type="button" class="pressable rounded-2xl px-5 py-2.5 text-sm sm:text-base font-extrabold min-h-[50px]" style="background:#e2e8f0; color:#0f172a;">
+                🔑 挑戰銀色鑰匙
+              </button>
+              <button id="l2-reset-btn" type="button" class="pressable rounded-2xl px-5 py-2.5 text-sm sm:text-base font-extrabold min-h-[50px]" style="background:rgba(255,255,255,0.18); color:#ffffff; border:1px solid rgba(255,255,255,0.35);">
+                🔄 再鎖回去玩一次
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= LESSON 3 ================= -->
+      <section id="lesson-3" class="hidden space-y-3">
+        <details class="surface-card rounded-xl px-3.5 py-2 text-xs">
+          <summary class="flex items-center justify-between font-bold">
+            <span>👩‍🏫 老師單台 iPad 帶玩步驟（第 3 堂・純看字認讀挑戰・無自動發音）</span>
+            <span class="chevron text-muted">▶</span>
+          </summary>
+          <div class="pt-2 mt-2 border-t border-token text-muted leading-relaxed space-y-1">
+            <p>1. 本關<strong class="text-[var(--foreground,#1e293b)]">刻意關閉自動朗讀</strong>，讓學生靠自己的眼睛認字！（卡住時老師可按右下「老師偷提示」救場）。</p>
+            <p>2. 看到題目時，老師先說「<strong class="text-[var(--foreground,#1e293b)]">Shh! 安靜看 3 秒鐘！</strong>」再請小幫手拿手電筒照出躲在黑漆漆房間裡的動物。</p>
+            <p>3. 遇到 <strong class="text-[var(--foreground,#1e293b)]">gorilla / giraffe</strong> 兩隻會同時出場，記得提醒大家先抓 <strong class="text-[var(--foreground,#1e293b)]">Go</strong> 跟 <strong class="text-[var(--foreground,#1e293b)]">Gi-ff</strong>！</p>
+          </div>
+        </details>
+
+        <div class="dark-stage rounded-2xl p-3 sm:p-5 shadow-md space-y-4">
+          <!-- Twinkling background stars -->
+          <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+            <span class="twinkle-star absolute text-yellow-200 text-sm" style="top:6%; left:7%;">✦</span>
+            <span class="twinkle-star absolute text-yellow-100 text-xs" style="top:14%; left:24%; animation-delay:0.8s;">★</span>
+            <span class="twinkle-star absolute text-yellow-200 text-xs" style="top:8%; right:18%; animation-delay:1.4s;">✦</span>
+            <span class="twinkle-star absolute text-blue-200 text-sm" style="top:22%; right:6%; animation-delay:0.4s;">⋆</span>
+          </div>
+
+          <div class="relative z-10 flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-700/80">
+            <div class="flex flex-wrap gap-1.5">
+              <button id="l3-mode-a" type="button" class="pressable rounded-xl px-3 py-1.5 text-xs font-bold min-h-[38px]" style="background:#facc15; color:#0f172a;">
+                🔦 模式 A：看字照動物
+              </button>
+              <button id="l3-mode-b" type="button" class="pressable rounded-xl px-3 py-1.5 text-xs font-bold min-h-[38px]" style="background:#1e293b; color:#cbd5e1; border:1px solid #475569;">
+                👀 模式 B：看動物選單字
+              </button>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="l3-score" class="text-xs font-extrabold px-2.5 py-1 rounded-lg tabular-nums" style="background:rgba(255,255,255,0.12); color:#fde047;">⭐ 0</span>
+              <span id="l3-round-text" class="text-xs font-bold tabular-nums" style="color:#cbd5e1;">1 / 8</span>
+            </div>
+          </div>
+
+          <!-- Active Question Area -->
+          <div id="l3-stage" class="relative z-10 space-y-4">
+            <!-- Prompt -->
+            <div class="rounded-2xl p-3 sm:p-4 text-center space-y-2" style="background:rgba(15,23,42,0.72); border:1px solid rgba(148,163,184,0.3);">
+              <div id="l3-prompt-label" class="text-xs sm:text-sm font-bold" style="color:#fde68a;">
+                黑漆漆的房間裡，誰藏在這裡？看字照手電筒！
+              </div>
+              <div id="l3-prompt-main" class="flex flex-col items-center justify-center min-h-[68px]"></div>
+              <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+                <span id="l3-feedback" class="text-sm font-bold" style="color:#cbd5e1;">先看清楚字，不要猜太快喔！</span>
+                <button id="l3-rescue-btn" type="button" class="pressable rounded-xl px-3 py-1.5 text-xs font-bold min-h-[34px]" style="background:rgba(255,255,255,0.12); color:#fde047; border:1px solid rgba(250,204,21,0.45);">
+                  🔊 老師偷提示
+                </button>
+              </div>
+            </div>
+
+            <!-- Options Grid -->
+            <div id="l3-options" class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4"></div>
+
+            <!-- Next Button -->
+            <div class="flex justify-center min-h-[56px] items-center">
+              <button id="l3-next-btn" type="button" class="hidden pressable rounded-2xl px-7 py-3 text-base sm:text-lg font-extrabold shadow-lg min-h-[54px]" style="background:#facc15; color:#0f172a;">
+                👉 下一題
+              </button>
+            </div>
+          </div>
+
+          <!-- Lesson 3 Complete -->
+          <div id="l3-done" class="relative z-10 hidden text-center py-6 space-y-4 pop-in">
+            <div class="text-5xl">🔦🌟🌙</div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold" style="color:#fef08a;">手電筒搜查大成功！</h2>
+            <p id="l3-summary-text" class="text-base font-bold" style="color:#e2e8f0;">全班眼睛超利，不用聽聲音也認得！</p>
+            <div class="flex flex-wrap justify-center gap-3 pt-1">
+              <button id="l3-replay-btn" type="button" class="pressable rounded-2xl px-6 py-3 text-base font-extrabold min-h-[52px]" style="background:#facc15; color:#0f172a;">
+                🔄 再搜查一輪
+              </button>
+              <button id="l3-switch-btn" type="button" class="pressable rounded-2xl px-6 py-3 text-base font-extrabold min-h-[52px]" style="background:#38bdf8; color:#0f172a;">
+                👀 換另一種模式
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= LESSON 4 ================= -->
+      <section id="lesson-4" class="hidden space-y-3">
+        <details class="surface-card rounded-xl px-3.5 py-2 text-xs">
+          <summary class="flex items-center justify-between font-bold">
+            <span>👩‍🏫 老師單台 iPad 帶玩步驟（第 4 堂・晚安大轉盤＋翻牌口語驗收）</span>
+            <span class="chevron text-muted">▶</span>
+          </summary>
+          <div class="pt-2 mt-2 border-t border-token text-muted leading-relaxed space-y-1">
+            <p>1. 請小幫手點「<strong class="text-[var(--foreground,#1e293b)]">轉一下！</strong>」（轉盤上<strong class="text-[var(--foreground,#1e293b)]">只有英文單字</strong>，沒有圖片）。</p>
+            <p>2. 停下後會跳出純單字卡，請學生（或整組/全班）大聲唸出「<strong class="text-[var(--foreground,#1e293b)]">Good night, ____!</strong>」。</p>
+            <p>3. 唸完按「<strong class="text-[var(--foreground,#1e293b)]">✨ 翻牌驗證！</strong>」看動物揭曉並聽標準發音！轉到彩蛋 <strong class="text-[var(--foreground,#1e293b)]">mouse</strong> 會有香蕉驚喜！</p>
+          </div>
+        </details>
+
+        <div class="surface-card rounded-2xl p-3 sm:p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-token">
+            <div class="flex flex-wrap gap-1.5">
+              <button id="l4-mode-7" type="button" class="toggle-pill on-blue pressable rounded-xl px-3 py-1.5 text-xs font-bold min-h-[36px]">
+                6 隻＋彩蛋 mouse 🍌
+              </button>
+              <button id="l4-mode-6" type="button" class="toggle-pill pressable rounded-xl px-3 py-1.5 text-xs font-bold min-h-[36px]">
+                只轉 6 隻主要動物
+              </button>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="l4-progress-badge" class="text-xs font-extrabold px-2.5 py-1 rounded-lg surface-subtle tabular-nums">已回籠 0 / 7</span>
+              <button id="l4-reset-btn" type="button" class="toggle-pill pressable rounded-xl px-2.5 py-1.5 text-xs font-bold min-h-[36px]">
+                🔄 全部重轉
+              </button>
+            </div>
+          </div>
+
+          <!-- Wheel + Flip Card Layout -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-center">
+            <!-- Left: Spinning Wheel -->
+            <div class="flex flex-col items-center space-y-3">
+              <div class="relative w-full max-w-[330px] aspect-square flex items-center justify-center">
+                <!-- Fixed top pointer triangle -->
+                <div class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1 z-20 pointer-events-none drop-shadow-md">
+                  <svg width="36" height="34" viewBox="0 0 36 34">
+                    <path d="M18 32 L3 6 Q18 1 33 6 Z" fill="#ef4444" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" />
+                  </svg>
+                </div>
+
+                <!-- Wheel SVG -->
+                <svg id="l4-wheel-svg" viewBox="0 0 360 360" class="w-full h-full drop-shadow-md" role="img" aria-label="晚安動物英文轉盤">
+                  <circle cx="180" cy="180" r="172" fill="#1e293b" />
+                  <g id="l4-wheel-rotor" class="wheel-svg-rotator"></g>
+                  <!-- Center hub -->
+                  <circle cx="180" cy="180" r="30" fill="#ffffff" stroke="#1e293b" stroke-width="5" />
+                  <text x="180" y="182" text-anchor="middle" dominant-baseline="central" font-size="22">🌙</text>
+                </svg>
+              </div>
+
+              <button id="l4-spin-btn" type="button" class="pressable rounded-2xl px-8 py-3.5 text-base sm:text-lg font-extrabold shadow-md min-h-[58px] w-full max-w-[280px]" style="background-color:#e11d48; color:#ffffff;">
+                🎡 轉一下！
+              </button>
+            </div>
+
+            <!-- Right: Word-Only Flashcard + Flip -->
+            <div class="space-y-3">
+              <div class="flip-perspective">
+                <div id="l4-flip-inner" class="flip-inner">
+                  <!-- Front: Word Only -->
+                  <div class="flip-face flip-front surface-subtle p-5 text-center space-y-3 shadow-sm" style="border-width: 2px;">
+                    <div id="l4-card-kicker" class="text-xs sm:text-sm font-bold text-muted">
+                      👇 點左邊「轉一下！」叫出下一位動物
+                    </div>
+                    <div id="l4-word-display" class="font-kid text-4xl sm:text-5xl font-black tracking-wide min-h-[60px] flex items-center justify-center">
+                      ? ? ?
+                    </div>
+                    <div id="l4-sentence-prompt" class="text-sm font-bold text-muted">
+                      請唸出：<span class="font-kid text-base">Good night, ______!</span>
+                    </div>
+                    <div id="l4-front-actions" class="hidden flex-wrap justify-center gap-2 pt-2">
+                      <button id="l4-flip-btn" type="button" class="pressable rounded-2xl px-6 py-3 text-base font-extrabold shadow-md min-h-[54px]" style="background-color:#2563eb; color:#ffffff;">
+                        ✨ 翻牌驗證！
+                      </button>
+                      <button id="l4-rescue-btn" type="button" class="toggle-pill pressable rounded-xl px-3.5 py-2.5 text-xs font-bold min-h-[54px]">
+                        🔊 聽發音
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Back: Animal Reveal -->
+                  <div id="l4-card-back" class="flip-face flip-back p-5 text-center space-y-2.5 shadow-md" style="background: linear-gradient(160deg, #fffbeb, #fef3c7); border: 2px solid #f59e0b; color: #1e293b;">
+                    <div id="l4-reveal-badge" class="text-xs font-extrabold px-3 py-1 rounded-full" style="background:#fde68a; color:#78350f;">
+                      答對囉！
+                    </div>
+                    <div id="l4-reveal-art" class="w-28 h-28 sm:w-32 sm:h-32 mx-auto flex items-center justify-center"></div>
+                    <div>
+                      <div id="l4-reveal-word" class="font-kid text-3xl sm:text-4xl font-black"></div>
+                      <div id="l4-reveal-zh" class="text-sm font-bold" style="color:#64748b;"></div>
+                    </div>
+                    <div class="flex flex-wrap justify-center gap-2 pt-1">
+                      <button id="l4-pass-btn" type="button" class="pressable rounded-2xl px-5 py-2.5 text-sm sm:text-base font-extrabold shadow min-h-[50px]" style="background-color:#16a34a; color:#ffffff;">
+                        ⭐ 過關！送牠回籠睡覺
+                      </button>
+                      <button id="l4-keep-btn" type="button" class="pressable rounded-xl px-3.5 py-2.5 text-xs font-bold min-h-[50px]" style="background:#ffffff; color:#475569; border:1.5px solid #cbd5e1;">
+                        先留著再練
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Completion Banner when all animals returned -->
+              <div id="l4-all-done" class="hidden rounded-2xl p-4 text-center space-y-2 pop-in" style="background: linear-gradient(135deg, #166534, #15803d); color:#ffffff;">
+                <div class="text-2xl">🎉🌙⭐</div>
+                <p class="text-base sm:text-lg font-extrabold">太厲害了！所有動物都回籠睡覺囉！</p>
+                <p class="font-kid text-sm" style="color:#fef08a;">Good night, zoo! Good night, Gorilla!</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Returned Checklist Tracker -->
+          <div class="surface-subtle rounded-2xl p-3 space-y-2">
+            <div class="flex items-center justify-between text-xs font-bold text-muted px-1">
+              <span>🛏️ 已回籠晚安名單（點已完成的小卡可再聽一次晚安！）</span>
+              <span id="l4-tracker-text" class="tabular-nums">0 / 7</span>
+            </div>
+            <div id="l4-tracker" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-7 gap-2"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="text-center text-xs text-muted py-1">
+      繪本搭配：<em>Good Night, Gorilla</em>（Peggy Rathmann）｜iPad Safari 可點「分享 → 加入主畫面」全螢幕使用
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ============================================================
+      // 1. Animal Data & Storybook Sight-Word Cues
+      // ============================================================
+      const ANIMALS = [
+        {
+          id: 'gorilla',
+          word: 'gorilla',
+          capWord: 'Gorilla',
+          zh: '大猩猩',
+          colorName: '橘色',
+          cageHex: '#f97316',
+          cageBg: '#ffedd5',
+          cageText: '#7c2d12',
+          sliceBg: '#f97316',
+          sliceText: '#ffffff',
+          // cue segments: [text, isHighlighted]
+          cueLower: [['go', true], ['rilla', false]],
+          cueCap: [['Go', true], ['rilla', false]],
+          clueShort: '認 Go 開頭！',
+          eyeOffset: { x: 0, y: 4, scale: 1.05 }
+        },
+        {
+          id: 'elephant',
+          word: 'elephant',
+          capWord: 'Elephant',
+          zh: '大象',
+          colorName: '粉紅色',
+          cageHex: '#ec4899',
+          cageBg: '#fce7f3',
+          cageText: '#831843',
+          sliceBg: '#ec4899',
+          sliceText: '#ffffff',
+          cueLower: [['e', true], ['lephant', false]],
+          cueCap: [['E', true], ['lephant', false]],
+          clueShort: '認 E 開頭（像象鼻）！',
+          eyeOffset: { x: -4, y: -2, scale: 1.15 }
+        },
+        {
+          id: 'lion',
+          word: 'lion',
+          capWord: 'Lion',
+          zh: '獅子',
+          colorName: '藍色',
+          cageHex: '#3b82f6',
+          cageBg: '#dbeafe',
+          cageText: '#1e3a8a',
+          sliceBg: '#3b82f6',
+          sliceText: '#ffffff',
+          cueLower: [['l', true], ['ion', false]],
+          cueCap: [['L', true], ['ion', false]],
+          clueShort: '最短的字，L 開頭！',
+          eyeOffset: { x: 4, y: 2, scale: 1.0 }
+        },
+        {
+          id: 'hyena',
+          word: 'hyena',
+          capWord: 'Hyena',
+          zh: '鬣狗',
+          colorName: '黃色',
+          cageHex: '#eab308',
+          cageBg: '#fef9c3',
+          cageText: '#713f12',
+          sliceBg: '#eab308',
+          sliceText: '#1e293b',
+          cueLower: [['h', true], ['yena', false]],
+          cueCap: [['H', true], ['yena', false]],
+          clueShort: '愛笑斑點狗，H 開頭！',
+          eyeOffset: { x: 2, y: 6, scale: 0.96 }
+        },
+        {
+          id: 'giraffe',
+          word: 'giraffe',
+          capWord: 'Giraffe',
+          zh: '長頸鹿',
+          colorName: '綠色',
+          cageHex: '#22c55e',
+          cageBg: '#dcfce7',
+          cageText: '#14532d',
+          sliceBg: '#22c55e',
+          sliceText: '#ffffff',
+          cueLower: [['gi', true], ['ra', false], ['ff', true], ['e', false]],
+          cueCap: [['Gi', true], ['ra', false], ['ff', true], ['e', false]],
+          clueShort: '認 Gi ＋長脖子 ff！',
+          eyeOffset: { x: 0, y: -10, scale: 1.0 }
+        },
+        {
+          id: 'armadillo',
+          word: 'armadillo',
+          capWord: 'Armadillo',
+          zh: '犰狳',
+          colorName: '紫色',
+          cageHex: '#a855f7',
+          cageBg: '#f3e8ff',
+          cageText: '#581c87',
+          sliceBg: '#a855f7',
+          sliceText: '#ffffff',
+          cueLower: [['a', true], ['rmadill', false], ['o', true]],
+          cueCap: [['A', true], ['rmadill', false], ['o', true]],
+          clueShort: '最長的字，A 開頭、o 捲成球！',
+          eyeOffset: { x: -3, y: 12, scale: 0.85 }
+        },
+        {
+          id: 'mouse',
+          word: 'mouse',
+          capWord: 'Mouse',
+          zh: '小老鼠（彩蛋！）',
+          colorName: '暖灰',
+          cageHex: '#78716c',
+          cageBg: '#f5f5f4',
+          cageText: '#44403c',
+          sliceBg: '#f97316',
+          sliceText: '#ffffff',
+          cueLower: [['m', true], ['ouse', false]],
+          cueCap: [['M', true], ['ouse', false]],
+          clueShort: '拉香蕉彩蛋，M 開頭！',
+          bonus: true,
+          eyeOffset: { x: 0, y: 14, scale: 0.72 }
+        }
+      ];
+
+      // Give mouse a distinct wheel color from gorilla when 7 slices are active
+      ANIMALS[6].sliceBg = '#06b6d4';
+
+      const MAIN_6 = ANIMALS.slice(0, 6);
+      const FOCUS_3 = ANIMALS.slice(0, 3);
+      const ANIMAL_MAP = Object.fromEntries(ANIMALS.map(a => [a.id, a]));
+
+      // ============================================================
+      // 2. Hand-crafted Cute Storybook Inline SVG Illustrations
+      // ============================================================
+      function getAnimalSVG(id, className = 'w-full h-full') {
+        const svgs = {
+          gorilla: `
+            <svg viewBox="0 0 160 160" class="${className}" aria-label="gorilla">
+              <!-- soft halo circle -->
+              <circle cx="80" cy="84" r="64" fill="#fff7ed"/>
+              <!-- broad shoulders -->
+              <path d="M24 142 C24 98, 42 78, 80 78 C118 78, 136 98, 136 142 Z" fill="#374151"/>
+              <!-- belly/chest patch -->
+              <ellipse cx="80" cy="122" rx="28" ry="22" fill="#9ca3af"/>
+              <!-- arms -->
+              <path d="M36 106 Q18 122 32 138 Q42 146 52 132" fill="#374151"/>
+              <path d="M124 106 Q142 122 128 138 Q118 146 108 132" fill="#374151"/>
+              <!-- ears -->
+              <circle cx="43" cy="59" r="11" fill="#374151"/>
+              <circle cx="43" cy="59" r="5.5" fill="#9ca3af"/>
+              <circle cx="117" cy="59" r="11" fill="#374151"/>
+              <circle cx="117" cy="59" r="5.5" fill="#9ca3af"/>
+              <!-- head -->
+              <ellipse cx="80" cy="58" rx="34" ry="32" fill="#374151"/>
+              <!-- cute top tuft -->
+              <path d="M68 28 Q76 16 83 25 Q89 17 94 29" fill="#374151"/>
+              <!-- inner face heart-mask -->
+              <ellipse cx="67" cy="56" rx="14" ry="13" fill="#d1d5db"/>
+              <ellipse cx="93" cy="56" rx="14" ry="13" fill="#d1d5db"/>
+              <ellipse cx="80" cy="70" rx="23" ry="17" fill="#d1d5db"/>
+              <!-- eyes -->
+              <circle cx="67" cy="55" r="5" fill="#111827"/>
+              <circle cx="68.5" cy="53.3" r="1.8" fill="#ffffff"/>
+              <circle cx="93" cy="55" r="5" fill="#111827"/>
+              <circle cx="94.5" cy="53.3" r="1.8" fill="#ffffff"/>
+              <!-- rosy cheeks -->
+              <ellipse cx="58" cy="67" rx="5" ry="3" fill="#fca5a5" opacity="0.65"/>
+              <ellipse cx="102" cy="67" rx="5" ry="3" fill="#fca5a5" opacity="0.65"/>
+              <!-- nostrils -->
+              <circle cx="75" cy="66" r="2.1" fill="#374151"/>
+              <circle cx="85" cy="66" r="2.1" fill="#374151"/>
+              <!-- mischievous grin -->
+              <path d="M69 74 Q80 83 91 74" fill="none" stroke="#1f2937" stroke-width="3" stroke-linecap="round"/>
+              <!-- cheeky hand holding tiny orange key -->
+              <g transform="translate(116, 102) rotate(18)">
+                <circle cx="0" cy="0" r="8.5" fill="none" stroke="#f97316" stroke-width="4.5"/>
+                <rect x="-2.2" y="7" width="4.4" height="19" rx="2" fill="#f97316"/>
+                <rect x="2" y="16" width="6" height="3.2" rx="1" fill="#f97316"/>
+                <rect x="2" y="21.5" width="5" height="3.2" rx="1" fill="#f97316"/>
+              </g>
+              <circle cx="116" cy="112" r="8" fill="#9ca3af"/>
+            </svg>`,
+
+          elephant: `
+            <svg viewBox="0 0 160 160" class="${className}" aria-label="elephant">
+              <circle cx="80" cy="84" r="64" fill="#fdf2f8"/>
+              <!-- big floppy ears -->
+              <ellipse cx="34" cy="74" rx="24" ry="30" fill="#7c93b3" transform="rotate(-14 34 74)"/>
+              <ellipse cx="36" cy="76" rx="15" ry="20" fill="#f9a8d4" transform="rotate(-14 36 76)"/>
+              <ellipse cx="126" cy="74" rx="24" ry="30" fill="#7c93b3" transform="rotate(14 126 74)"/>
+              <ellipse cx="124" cy="76" rx="15" ry="20" fill="#f9a8d4" transform="rotate(14 124 76)"/>
+              <!-- chubby body -->
+              <ellipse cx="80" cy="119" rx="37" ry="27" fill="#94a3b8"/>
+              <!-- cute feet -->
+              <rect x="52" y="130" width="19" height="17" rx="8" fill="#64748b"/>
+              <rect x="89" y="130" width="19" height="17" rx="8" fill="#64748b"/>
+              <path d="M56 144 Q61 140 67 144 M93 144 Q98 140 104 144" stroke="#f8fafc" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+              <!-- big round head -->
+              <circle cx="80" cy="72" r="35" fill="#94a3b8"/>
+              <!-- cute hair tufts -->
+              <path d="M74 37 Q78 28 82 37 M81 38 Q88 30 89 40" stroke="#64748b" stroke-width="3" fill="none" stroke-linecap="round"/>
+              <!-- eyes -->
+              <circle cx="65" cy="67" r="5" fill="#0f172a"/>
+              <circle cx="66.6" cy="65.2" r="1.8" fill="#ffffff"/>
+              <circle cx="95" cy="67" r="5" fill="#0f172a"/>
+              <circle cx="96.6" cy="65.2" r="1.8" fill="#ffffff"/>
+              <!-- rosy cheeks -->
+              <ellipse cx="55" cy="78" rx="6" ry="3.8" fill="#f472b6" opacity="0.5"/>
+              <ellipse cx="105" cy="78" rx="6" ry="3.8" fill="#f472b6" opacity="0.5"/>
+              <!-- little tusks -->
+              <path d="M64 87 Q56 97 66 99" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+              <path d="M96 87 Q104 97 94 99" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+              <!-- curved trunk -->
+              <path d="M71 78 C71 103, 73 118, 86 116 C97 115, 102 103, 94 98 C89 95, 84 103, 89 107" fill="#94a3b8" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>
+              <path d="M74 87 Q80 90 86 87 M74 96 Q80 99 86 96" stroke="#64748b" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.65"/>
+            </svg>`,
+
+          lion: `
+            <svg viewBox="0 0 160 160" class="${className}" aria-label="lion">
+              <circle cx="80" cy="84" r="64" fill="#eff6ff"/>
+              <!-- tail with tuft -->
+              <path d="M112 122 Q137 112 132 90" fill="none" stroke="#eab308" stroke-width="7" stroke-linecap="round"/>
+              <path d="M132 92 Q122 83 131 74 Q142 82 132 92 Z" fill="#b45309"/>
+              <!-- body -->
+              <ellipse cx="80" cy="124" rx="31" ry="22" fill="#facc15"/>
+              <!-- paws -->
+              <ellipse cx="62" cy="141" rx="11" ry="7" fill="#eab308"/>
+              <ellipse cx="98" cy="141" rx="11" ry="7" fill="#eab308"/>
+              <!-- fluffy scalloped mane -->
+              <path d="M80 18 C92 18, 99 27, 109 29 C119 31, 121 43, 128 52 C134 61, 128 73, 127 83 C127 94, 117 100, 108 106 C99 112, 88 113, 80 113 C72 113, 61 112, 52 106 C43 100, 33 94, 33 83 C32 73, 26 61, 32 52 C39 43, 41 31, 51 29 C61 27, 68 18, 80 18 Z" fill="#c2410c"/>
+              <circle cx="80" cy="67" r="41" fill="#d97706"/>
+              <!-- ears peeking out -->
+              <circle cx="51" cy="40" r="10" fill="#facc15" stroke="#b45309" stroke-width="2.5"/>
+              <circle cx="109" cy="40" r="10" fill="#facc15" stroke="#b45309" stroke-width="2.5"/>
+              <!-- face -->
+              <circle cx="80" cy="69" r="31" fill="#fde047"/>
+              <!-- cheeks -->
+              <ellipse cx="60" cy="77" rx="5.5" ry="3.2" fill="#fb923c" opacity="0.45"/>
+              <ellipse cx="100" cy="77" rx="5.5" ry="3.2" fill="#fb923c" opacity="0.45"/>
+              <!-- eyes -->
+              <circle cx="68" cy="64" r="4.8" fill="#1e293b"/>
+              <circle cx="69.5" cy="62.2" r="1.7" fill="#ffffff"/>
+              <circle cx="92" cy="64" r="4.8" fill="#1e293b"/>
+              <circle cx="93.5" cy="62.2" r="1.7" fill="#ffffff"/>
+              <!-- muzzle & nose -->
+              <ellipse cx="73" cy="80" rx="8" ry="6.5" fill="#fef9c3"/>
+              <ellipse cx="87" cy="80" rx="8" ry="6.5" fill="#fef9c3"/>
+              <path d="M72 72 L88 72 L80 81 Z" fill="#7c2d12"/>
+              <path d="M73 83 Q80 90 87 83" fill="none" stroke="#7c2d12" stroke-width="2.8" stroke-linecap="round"/>
+              <!-- whiskers -->
+              <path d="M48 74 L62 76 M47 80 L61 80 M112 74 L98 76 M113 80 L99 80" stroke="#92400e" stroke-width="2" stroke-linecap="round"/>
+            </svg>`,
+
+          hyena: `
+            <svg viewBox="0 0 160 160" class="${className}" aria-label="hyena">
+              <circle cx="80" cy="84" r="64" fill="#fefce8"/>
+              <!-- scruffy mohawk mane -->
+              <path d="M64 32 L72 17 L79 30 L88 18 L95 33 L103 26 L101 44 L61 44 Z" fill="#78350f"/>
+              <!-- rounded ears -->
+              <ellipse cx="47" cy="48" rx="14" ry="17" fill="#d6b27f" transform="rotate(-18 47 48)"/>
+              <ellipse cx="48" cy="50" rx="8" ry="10" fill="#fca5a5" opacity="0.7" transform="rotate(-18 48 50)"/>
+              <ellipse cx="113" cy="48" rx="14" ry="17" fill="#d6b27f" transform="rotate(18 113 48)"/>
+              <ellipse cx="112" cy="50" rx="8" ry="10" fill="#fca5a5" opacity="0.7" transform="rotate(18 112 50)"/>
+              <!-- spotted body -->
+              <path d="M44 144 C46 108, 60 92, 80 92 C100 92, 114 108, 116 144 Z" fill="#d6b27f"/>
+              <!-- dark spots on body -->
+              <circle cx="62" cy="118" r="5.5" fill="#78350f"/>
+              <circle cx="96" cy="126" r="6" fill="#78350f"/>
+              <circle cx="77" cy="133" r="4.5" fill="#78350f"/>
+              <circle cx="101" cy="110" r="4" fill="#78350f"/>
+              <!-- head -->
+              <ellipse cx="80" cy="69" rx="33" ry="30" fill="#e2c391"/>
+              <!-- cute spots on forehead/cheeks -->
+              <circle cx="58" cy="61" r="4.2" fill="#78350f"/>
+              <circle cx="103" cy="62" r="4.5" fill="#78350f"/>
+              <circle cx="94" cy="49" r="3" fill="#78350f"/>
+              <circle cx="67" cy="50" r="3.2" fill="#78350f"/>
+              <!-- happy laughing eyes -->
+              <circle cx="66" cy="65" r="5" fill="#1e293b"/>
+              <circle cx="67.5" cy="63.3" r="1.8" fill="#ffffff"/>
+              <circle cx="94" cy="65" r="5" fill="#1e293b"/>
+              <circle cx="95.5" cy="63.3" r="1.8" fill="#ffffff"/>
+              <!-- iconic dark hyena muzzle -->
+              <ellipse cx="80" cy="85" rx="19" ry="15" fill="#451a03"/>
+              <!-- big nose -->
+              <ellipse cx="80" cy="77" rx="8" ry="5.5" fill="#1c1917"/>
+              <ellipse cx="77.5" cy="75.5" rx="2.5" ry="1.3" fill="#78716c"/>
+              <!-- laughing grin with cute tongue -->
+              <path d="M67 86 Q80 100 93 86 Z" fill="#fef2f2"/>
+              <path d="M74 91 Q80 99 86 91 Z" fill="#fb7185"/>
+              <path d="M67 86 Q80 91 93 86" fill="none" stroke="#1c1917" stroke-width="2" stroke-linecap="round"/>
+              <!-- playful laughing lines -->
+              <path d="M116 32 Q123 30 126 36 M120 40 Q126 39 128 44" fill="none" stroke="#b45309" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>`,
+
+          giraffe: `
+            <svg viewBox="0 0 160 160" class="${className}" aria-label="giraffe">
+              <circle cx="80" cy="84" r="64" fill="#f0fdf4"/>
+              <!-- ossicones (horns) -->
+              <line x1="69" y1="33" x2="64" y2="17" stroke="#b45309" stroke-width="5" stroke-linecap="round"/>
+              <circle cx="63" cy="16" r="5.5" fill="#78350f"/>
+              <line x1="91" y1="33" x2="96" y2="17" stroke="#b45309" stroke-width="5" stroke-linecap="round"/>
+              <circle cx="97" cy="16" r="5.5" fill="#78350f"/>
+              <!-- neck tuft mane -->
+              <path d="M61 68 L54 74 L61 81 L54 88 L61 96 L54 104 L61 112 L54 120 L61 128" fill="none" stroke="#92400e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- super long neck -->
+              <path d="M62 64 L98 64 L106 148 L54 148 Z" fill="#fde047" stroke="#eab308" stroke-width="2"/>
+              <!-- brown giraffe patches on neck -->
+              <path d="M69 80 Q83 78 82 91 Q70 95 69 80 Z" fill="#b45309"/>
+              <path d="M84 99 Q97 96 97 110 Q85 113 84 99 Z" fill="#b45309"/>
+              <path d="M62 114 Q77 111 76 126 Q62 128 62 114 Z" fill="#b45309"/>
+              <path d="M81 129 Q99 125 99 140 Q82 142 81 129 Z" fill="#b45309"/>
+              <!-- cute pointy ears -->
+              <ellipse cx="48" cy="43" rx="14" ry="7" fill="#facc15" transform="rotate(-22 48 43)"/>
+              <ellipse cx="49" cy="43" rx="8" ry="3.8" fill="#fef3c7" transform="rotate(-22 49 43)"/>
+              <ellipse cx="112" cy="43" rx="14" ry="7" fill="#facc15" transform="rotate(22 112 43)"/>
+              <ellipse cx="111" cy="43" rx="8" ry="3.8" fill="#fef3c7" transform="rotate(22 111 43)"/>
+              <!-- head -->
+              <ellipse cx="80" cy="47" rx="26" ry="23" fill="#fde047"/>
+              <circle cx="80" cy="34" r="4" fill="#b45309"/>
+              <!-- soft snout -->
+              <ellipse cx="80" cy="60" rx="17" ry="12" fill="#fef9c3"/>
+              <!-- eyes -->
+              <circle cx="68" cy="45" r="4.6" fill="#1e293b"/>
+              <circle cx="69.5" cy="43.3" r="1.7" fill="#ffffff"/>
+              <circle cx="92" cy="45" r="4.6" fill="#1e293b"/>
+              <circle cx="93.5" cy="43.3" r="1.7" fill="#ffffff"/>
+              <!-- cute eyelashes -->
+              <path d="M63 41 L66 43 M97 41 L94 43" stroke="#78350f" stroke-width="1.8" stroke-linecap="round"/>
+              <!-- nostrils & smile -->
+              <circle cx="74" cy="57" r="2.2" fill="#78350f"/>
+              <circle cx="86" cy="57" r="2.2" fill="#78350f"/>
+              <path d="M72 64 Q80 69 88 64" fill="none" stroke="#92400e" stroke-width="2.4" stroke-linecap="round"/>
+            </svg>`,
+
+          armadillo: `
+            <svg viewBox="0 0 160 160" class="${className}" aria-label="armadillo">
+              <circle cx="80" cy="84" r="64" fill="#faf5ff"/>
+              <!-- ground shadow -->
+              <ellipse cx="82" cy="128" rx="48" ry="8" fill="#e9d5ff"/>
+              <!-- armored tail -->
+              <path d="M118 110 Q138 112 146 122 Q132 126 116 119 Z" fill="#9333ea"/>
+              <!-- stubby legs -->
+              <rect x="58" y="114" width="13" height="16" rx="5" fill="#d8b4fe" stroke="#6b21a8" stroke-width="2"/>
+              <rect x="92" y="114" width="13" height="16" rx="5" fill="#d8b4fe" stroke="#6b21a8" stroke-width="2"/>
+              <!-- upright cute ears -->
+              <ellipse cx="52" cy="70" rx="6.5" ry="15" fill="#c084fc" stroke="#6b21a8" stroke-width="2" transform="rotate(-14 52 70)"/>
+              <ellipse cx="64" cy="68" rx="6" ry="13" fill="#d8b4fe" stroke="#6b21a8" stroke-width="2" transform="rotate(6 64 68)"/>
+              <!-- banded armored shell dome -->
+              <path d="M52 114 C50 66, 128 60, 128 114 Z" fill="#a855f7" stroke="#581c87" stroke-width="3"/>
+              <!-- distinct armor stripes (bands) -->
+              <path d="M74 71 Q68 92 72 113" fill="none" stroke="#f3e8ff" stroke-width="4.5" opacity="0.85"/>
+              <path d="M88 68 Q83 90 87 113" fill="none" stroke="#f3e8ff" stroke-width="4.5" opacity="0.85"/>
+              <path d="M102 71 Q98 91 102 113" fill="none" stroke="#f3e8ff" stroke-width="4.5" opacity="0.85"/>
+              <path d="M115 80 Q114 97 116 113" fill="none" stroke="#f3e8ff" stroke-width="4" opacity="0.7"/>
+              <!-- rim of shell -->
+              <path d="M50 113 Q90 120 130 113" fill="none" stroke="#581c87" stroke-width="4" stroke-linecap="round"/>
+              <!-- pointy cute face/snout -->
+              <path d="M62 84 C44 84, 24 94, 18 106 C26 114, 46 114, 62 108 Z" fill="#e9d5ff" stroke="#581c87" stroke-width="2.5" stroke-linejoin="round"/>
+              <!-- shiny black snout tip -->
+              <circle cx="20" cy="105" r="4.5" fill="#1e1b4b"/>
+              <!-- cute eye -->
+              <circle cx="48" cy="95" r="4.5" fill="#1e1b4b"/>
+              <circle cx="49.2" cy="93.6" r="1.6" fill="#ffffff"/>
+              <!-- tiny rosy cheek & smile -->
+              <ellipse cx="42" cy="104" rx="4.5" ry="2.6" fill="#f472b6" opacity="0.55"/>
+              <path d="M30 107 Q36 111 41 107" fill="none" stroke="#581c87" stroke-width="2" stroke-linecap="round"/>
+            </svg>`,
+
+          mouse: `
+            <svg viewBox="0 0 160 160" class="${className}" aria-label="mouse with banana">
+              <circle cx="80" cy="84" r="64" fill="#ecfeff"/>
+              <!-- banana pulled on string (classic easter egg!) -->
+              <line x1="92" y1="116" x2="112" y2="108" stroke="#78716c" stroke-width="2.5" stroke-dasharray="3 2"/>
+              <g transform="translate(106, 70) rotate(14)">
+                <path d="M12 6 C32 16, 36 48, 8 62 C20 44, 18 22, 6 10 Z" fill="#facc15" stroke="#ca8a04" stroke-width="2.5" stroke-linejoin="round"/>
+                <rect x="6" y="4" width="6" height="6" rx="1.5" fill="#713f12"/>
+              </g>
+              <!-- curly pink tail -->
+              <path d="M38 118 Q18 116 20 100 Q22 88 32 92" fill="none" stroke="#f472b6" stroke-width="4" stroke-linecap="round"/>
+              <!-- body -->
+              <ellipse cx="64" cy="112" rx="28" ry="21" fill="#9ca3af"/>
+              <!-- feet -->
+              <ellipse cx="52" cy="131" rx="8" ry="4.5" fill="#f472b6"/>
+              <ellipse cx="76" cy="131" rx="8" ry="4.5" fill="#f472b6"/>
+              <!-- oversized round ears -->
+              <circle cx="48" cy="60" r="19" fill="#9ca3af"/>
+              <circle cx="48" cy="60" r="12" fill="#f9a8d4"/>
+              <circle cx="86" cy="60" r="19" fill="#9ca3af"/>
+              <circle cx="86" cy="60" r="12" fill="#f9a8d4"/>
+              <!-- head -->
+              <ellipse cx="67" cy="84" rx="25" ry="22" fill="#9ca3af"/>
+              <!-- eyes -->
+              <circle cx="58" cy="80" r="4.5" fill="#0f172a"/>
+              <circle cx="59.4" cy="78.4" r="1.6" fill="#ffffff"/>
+              <circle cx="77" cy="80" r="4.5" fill="#0f172a"/>
+              <circle cx="78.4" cy="78.4" r="1.6" fill="#ffffff"/>
+              <!-- pink nose -->
+              <circle cx="67.5" cy="90" r="5" fill="#ec4899"/>
+              <!-- smile & whiskers -->
+              <path d="M62 96 Q67.5 101 73 96" fill="none" stroke="#374151" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M40 88 L56 90 M40 94 L55 93 M95 88 L79 90 M95 94 L80 93" stroke="#4b5563" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>`
+        };
+        return svgs[id] || '';
+      }
+
+      function getGlowingEyesSVG(animal) {
+        const { x, y, scale } = animal.eyeOffset || { x: 0, y: 0, scale: 1 };
+        return `
+          <svg viewBox="0 0 160 120" class="w-full h-full" aria-hidden="true">
+            <g transform="translate(${80 + x}, ${60 + y}) scale(${scale})">
+              <!-- soft eye glow -->
+              <ellipse cx="-22" cy="0" rx="18" ry="12" fill="#fde047" opacity="0.18"/>
+              <ellipse cx="22" cy="0" rx="18" ry="12" fill="#fde047" opacity="0.18"/>
+              <!-- bright cartoon eyes -->
+              <ellipse cx="-22" cy="0" rx="13" ry="9" fill="#fef9c3"/>
+              <ellipse cx="22" cy="0" rx="13" ry="9" fill="#fef9c3"/>
+              <circle cx="-19" cy="1" r="5" fill="#0f172a"/>
+              <circle cx="25" cy="1" r="5" fill="#0f172a"/>
+              <circle cx="-17" cy="-1.5" r="1.8" fill="#ffffff"/>
+              <circle cx="27" cy="-1.5" r="1.8" fill="#ffffff"/>
+            </g>
+          </svg>`;
+      }
+
+      // ============================================================
+      // 3. Global State & Text Formatting
+      // ============================================================
+      const state = {
+        activeTab: 1,
+        soundOn: true,
+        slowMode: true,
+        showHints: false,
+        capCase: false,
+        l1: {
+          poolMode: 3, // 3 or 6
+          round: 0,
+          totalRounds: 6,
+          target: null,
+          options: [],
+          answered: false,
+          stars: 0,
+          lastTargetId: null
+        },
+        l2: {
+          colorMode: 'color', // 'color' or 'silver'
+          keyTts: true,
+          cageOrder: MAIN_6.map(a => a.id),
+          keyOrder: shuffle(MAIN_6.map(a => a.id)),
+          selectedKeyId: null,
+          unlocked: new Set()
+        },
+        l3: {
+          mode: 'A', // 'A': word -> dark animal, 'B': dark animal -> word
+          round: 0,
+          totalRounds: 8,
+          score: 0,
+          firstTry: true,
+          target: null,
+          options: [],
+          answered: false,
+          deck: []
+        },
+        l4: {
+          includeMouse: true,
+          completed: new Set(),
+          currentAnimal: null,
+          cardState: 'idle', // 'idle' | 'spinning' | 'word' | 'revealed'
+          rotation: 0,
+          spinning: false
+        }
+      };
+
+      function getDisplayWord(animal) {
+        return state.capCase ? animal.capWord : animal.word;
+      }
+
+      function renderWordHTML(animal, forceHints = null) {
+        const useHint = forceHints !== null ? forceHints : state.showHints;
+        const raw = getDisplayWord(animal);
+        if (!useHint) return escapeHtml(raw);
+        const segs = state.capCase ? animal.cueCap : animal.cueLower;
+        return segs.map(([text, hi]) =>
+          hi ? `<span class="cue-mark">${escapeHtml(text)}</span>` : escapeHtml(text)
+        ).join('');
+      }
+
+      function escapeHtml(s) {
+        return s.replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+      }
+
+      function shuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      // ============================================================
+      // 4. Offline Audio Engine (Web Audio SFX + Web Speech TTS)
+      // ============================================================
+      let audioCtx = null;
+      let preferredVoice = null;
+      let currentUtterance = null;
+
+      function ensureAudioCtx() {
+        if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function pickVoice() {
+        if (!('speechSynthesis' in window)) return;
+        const voices = window.speechSynthesis.getVoices() || [];
+        preferredVoice =
+          voices.find(v => v.lang === 'en-US' && /Samantha|Aaron|Google US English|Nicky/i.test(v.name)) ||
+          voices.find(v => v.lang === 'en-US') ||
+          voices.find(v => /^en[-_]/i.test(v.lang)) ||
+          null;
+      }
+
+      if ('speechSynthesis' in window) {
+        pickVoice();
+        if (typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
+          window.speechSynthesis.onvoiceschanged = pickVoice;
+        }
+      }
+
+      function speak(text) {
+        if (!state.soundOn || !('speechSynthesis' in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'en-US';
+          if (preferredVoice) u.voice = preferredVoice;
+          u.rate = state.slowMode ? 0.78 : 0.95;
+          u.pitch = 1.06;
+          currentUtterance = u; // prevent iOS Safari GC bug
+          u.onend = () => { currentUtterance = null; };
+          window.speechSynthesis.speak(u);
+        } catch (err) {
+          // ignore speech errors in headless environments
+        }
+      }
+
+      function playTone(freq, duration, startOffset = 0, type = 'sine', gainPeak = 0.14) {
+        if (!state.soundOn) return;
+        const ctx = ensureAudioCtx();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime + startOffset;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        } catch (e) {}
+      }
+
+      function sfxSuccess() {
+        playTone(523.25, 0.18, 0.0, 'triangle', 0.15); // C5
+        playTone(659.25, 0.18, 0.11, 'triangle', 0.15); // E5
+        playTone(783.99, 0.30, 0.22, 'triangle', 0.16); // G5
+      }
+
+      function sfxRetry() {
+        playTone(329.63, 0.16, 0.0, 'sine', 0.11); // E4
+        playTone(293.66, 0.22, 0.13, 'sine', 0.10); // D4
+      }
+
+      function sfxUnlock() {
+        playTone(440, 0.08, 0.0, 'square', 0.05);
+        playTone(880, 0.14, 0.05, 'triangle', 0.12);
+        playTone(1046.5, 0.26, 0.13, 'triangle', 0.14);
+      }
+
+      function sfxTick() {
+        playTone(620, 0.045, 0, 'triangle', 0.06);
+      }
+
+      function sfxFanfare() {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((f, idx) => playTone(f, idx === 3 ? 0.42 : 0.16, idx * 0.1, 'triangle', 0.14));
+      }
+
+      function sfxKeyTap() {
+        playTone(740, 0.07, 0, 'triangle', 0.09);
+      }
+
+      // Unlock audio on first touch/click anywhere
+      document.addEventListener('pointerdown', () => ensureAudioCtx(), { once: true });
+
+      // ============================================================
+      // 5. Global Toggles & Tab Switching
+      // ============================================================
+      function updateGlobalToggleUI() {
+        const snd = document.getElementById('toggle-sound');
+        snd.classList.toggle('on', state.soundOn);
+        document.getElementById('icon-sound').textContent = state.soundOn ? '🔊' : '🔇';
+        snd.querySelector('span:last-child').textContent = state.soundOn ? '音效開' : '音效關';
+
+        const slow = document.getElementById('toggle-slow');
+        slow.classList.toggle('on-blue', state.slowMode);
+        document.getElementById('label-slow').textContent = state.slowMode ? '慢速發音' : '正常語速';
+
+        const hint = document.getElementById('toggle-hint');
+        hint.classList.toggle('on', state.showHints);
+        document.getElementById('label-hint').textContent = state.showHints ? '認字提示開' : '認字提示關';
+
+        const cas = document.getElementById('toggle-case');
+        cas.classList.toggle('on-blue', state.capCase);
+        document.getElementById('label-case').textContent = state.capCase ? '首字大寫' : '小寫';
+      }
+
+      function refreshAllWordDisplays() {
+        renderLesson1View();
+        renderLesson2View();
+        renderLesson3View();
+        renderLesson4Wheel();
+        renderLesson4Card();
+        renderLesson4Tracker();
+      }
+
+      document.getElementById('toggle-sound').addEventListener('click', () => {
+        state.soundOn = !state.soundOn;
+        if (!state.soundOn && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+        updateGlobalToggleUI();
+      });
+
+      document.getElementById('toggle-slow').addEventListener('click', () => {
+        state.slowMode = !state.slowMode;
+        updateGlobalToggleUI();
+        if (state.soundOn) speak('Good night, gorilla!');
+      });
+
+      document.getElementById('toggle-hint').addEventListener('click', () => {
+        state.showHints = !state.showHints;
+        updateGlobalToggleUI();
+        refreshAllWordDisplays();
+      });
+
+      document.getElementById('toggle-case').addEventListener('click', () => {
+        state.capCase = !state.capCase;
+        updateGlobalToggleUI();
+        refreshAllWordDisplays();
+      });
+
+      document.querySelectorAll('[data-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tab = Number(btn.dataset.tab);
+          state.activeTab = tab;
+          document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('active', Number(b.dataset.tab) === tab));
+          [1, 2, 3, 4].forEach(n => {
+            document.getElementById(`lesson-${n}`).classList.toggle('hidden', n !== tab);
+          });
+          if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        });
+      });
+
+      // ============================================================
+      // 6. LESSON 1: 聽音找朋友 (Audio + Image + Word)
+      // ============================================================
+      function initLesson1(poolMode = state.l1.poolMode, autoSpeak = false) {
+        state.l1.poolMode = poolMode;
+        state.l1.round = 0;
+        state.l1.stars = 0;
+        state.l1.lastTargetId = null;
+        document.getElementById('l1-mode-3').classList.toggle('on-blue', poolMode === 3);
+        document.getElementById('l1-mode-6').classList.toggle('on-blue', poolMode === 6);
+        document.getElementById('l1-stage').classList.remove('hidden');
+        document.getElementById('l1-done').classList.add('hidden');
+        nextLesson1Round(autoSpeak);
+      }
+
+      function buildLesson1Choices(target, pool) {
+        if (pool.length === 3) {
+          return pool.slice(); // keep steady order or predictable 3 cards for Grade 1!
+        }
+        const others = shuffle(pool.filter(a => a.id !== target.id));
+        const chosen = [target];
+        // Pair gorilla/giraffe when relevant
+        if (target.id === 'gorilla') chosen.push(ANIMAL_MAP.giraffe);
+        else if (target.id === 'giraffe') chosen.push(ANIMAL_MAP.gorilla);
+        for (const o of others) {
+          if (chosen.length >= 3) break;
+          if (!chosen.some(c => c.id === o.id)) chosen.push(o);
+        }
+        return shuffle(chosen);
+      }
+
+      function nextLesson1Round(autoSpeak = true) {
+        const l1 = state.l1;
+        if (l1.round >= l1.totalRounds) {
+          document.getElementById('l1-stage').classList.add('hidden');
+          document.getElementById('l1-done').classList.remove('hidden');
+          renderLesson1Stars();
+          sfxFanfare();
+          speak('Good night, everyone!');
+          return;
+        }
+        const pool = l1.poolMode === 3 ? FOCUS_3 : MAIN_6;
+        // Cycle nicely through pool without repeating consecutive target
+        const candidates = pool.filter(a => a.id !== l1.lastTargetId);
+        // Ensure all 3 appear in 6 rounds for mode 3
+        let nextTarget;
+        if (l1.poolMode === 3) {
+          const order = [FOCUS_3[0], FOCUS_3[1], FOCUS_3[2], FOCUS_3[1], FOCUS_3[2], FOCUS_3[0]];
+          nextTarget = order[l1.round];
+        } else {
+          const seq = shuffle(MAIN_6);
+          nextTarget = candidates[Math.floor(Math.random() * candidates.length)] || seq[0];
+        }
+        l1.target = nextTarget;
+        l1.lastTargetId = nextTarget.id;
+        l1.options = buildLesson1Choices(nextTarget, pool);
+        l1.answered = false;
+        document.getElementById('l1-next-btn').classList.add('hidden');
+        document.getElementById('l1-feedback').textContent = '點一下對應的動物，跟牠說晚安！';
+        document.getElementById('l1-feedback').style.color = '';
+        renderLesson1View();
+        if (autoSpeak) {
+          speak(`Good night, ${nextTarget.word}!`);
+        }
+      }
+
+      function renderLesson1Stars() {
+        const box = document.getElementById('l1-stars');
+        let html = '';
+        for (let i = 0; i < state.l1.totalRounds; i++) {
+          html += i < state.l1.stars
+            ? '<span class="pop-in">⭐</span>'
+            : '<span style="opacity:0.28;">⭐</span>';
+        }
+        box.innerHTML = html;
+        document.getElementById('l1-round-text').textContent =
+          `${Math.min(state.l1.round + 1, state.l1.totalRounds)} / ${state.l1.totalRounds}`;
+      }
+
+      function renderLesson1View() {
+        const l1 = state.l1;
+        if (!l1.target) return;
+        renderLesson1Stars();
+        document.getElementById('l1-target-word').innerHTML = renderWordHTML(l1.target);
+        const container = document.getElementById('l1-options');
+        container.innerHTML = l1.options.map(animal => {
+          const isTarget = animal.id === l1.target.id;
+          const slept = l1.answered && isTarget;
+          return `
+            <button type="button" data-l1-id="${animal.id}"
+              class="pressable relative surface-card rounded-3xl p-3 sm:p-4 flex flex-col items-center justify-center gap-2 min-h-[180px] sm:min-h-[215px] transition-all shadow-sm"
+              style="border-width: 3px; border-color: ${slept ? '#16a34a' : 'var(--border, #e2e8f0)'}; ${slept ? 'background:#f0fdf4;' : ''}">
+              ${slept ? `<div class="zzz-badge absolute top-2 right-3 text-xl font-black" style="color:#1e3a8a;">Zzz 🌙</div>` : ''}
+              <div class="w-28 h-28 sm:w-36 sm:h-36 flex items-center justify-center transition-transform ${slept ? 'scale-95' : ''}">
+                ${getAnimalSVG(animal.id)}
+              </div>
+              <div class="font-kid text-xl sm:text-2xl font-extrabold min-h-[30px]" style="color:${slept ? '#15803d' : '#94a3b8'};">
+                ${slept ? `${renderWordHTML(animal)} <span class="text-sm font-bold">(${animal.zh})</span>` : '• • •'}
+              </div>
+              ${slept ? `<div class="absolute bottom-0 inset-x-0 h-5 rounded-b-[21px] opacity-85" style="background:linear-gradient(90deg,#60a5fa,#818cf8);"></div>` : ''}
+            </button>
+          `;
+        }).join('');
+
+        container.querySelectorAll('[data-l1-id]').forEach(btn => {
+          btn.addEventListener('click', () => handleLesson1Pick(btn.dataset.l1Id, btn));
+        });
+      }
+
+      function handleLesson1Pick(pickedId, btnEl) {
+        const l1 = state.l1;
+        if (l1.answered) {
+          speak(`Good night, ${l1.target.word}!`);
+          return;
+        }
+        if (pickedId === l1.target.id) {
+          l1.answered = true;
+          l1.stars = Math.min(l1.totalRounds, l1.stars + 1);
+          sfxSuccess();
+          speak(`Good night, ${l1.target.word}!`);
+          const fb = document.getElementById('l1-feedback');
+          fb.innerHTML = `✅ 答對囉！全班一起說：<span class="font-kid">Good night, ${escapeHtml(getDisplayWord(l1.target))}!</span>`;
+          fb.style.color = '#15803d';
+          document.getElementById('l1-next-btn').classList.remove('hidden');
+          renderLesson1View();
+        } else {
+          sfxRetry();
+          btnEl.classList.remove('shake');
+          void btnEl.offsetWidth;
+          btnEl.classList.add('shake');
+          const fb = document.getElementById('l1-feedback');
+          fb.textContent = '再聽一次看看喔！' + (state.showHints ? `（提示：${l1.target.clueShort}）` : '');
+          fb.style.color = '#c2410c';
+          speak(l1.target.word);
+        }
+      }
+
+      document.getElementById('l1-speak-btn').addEventListener('click', () => {
+        if (state.l1.target) speak(`Good night, ${state.l1.target.word}!`);
+      });
+      document.getElementById('l1-next-btn').addEventListener('click', () => {
+        state.l1.round += 1;
+        nextLesson1Round(true);
+      });
+      document.getElementById('l1-mode-3').addEventListener('click', () => initLesson1(3, true));
+      document.getElementById('l1-mode-6').addEventListener('click', () => initLesson1(6, true));
+      document.getElementById('l1-replay-btn').addEventListener('click', () => initLesson1(state.l1.poolMode, true));
+      document.getElementById('l1-try-all-btn').addEventListener('click', () => initLesson1(6, true));
+
+      // ============================================================
+      // 7. LESSON 2: 鑰匙開籠子 (Two-Tap Key -> Cage Match)
+      // ============================================================
+      function resetLesson2(shuffleCages = false) {
+        state.l2.unlocked.clear();
+        state.l2.selectedKeyId = null;
+        state.l2.cageOrder = shuffleCages ? shuffle(MAIN_6.map(a => a.id)) : MAIN_6.map(a => a.id);
+        state.l2.keyOrder = shuffle(MAIN_6.map(a => a.id));
+        document.getElementById('l2-done').classList.add('hidden');
+        setL2Feedback('先點選下面一把鑰匙 🗝️，再點上方對應的動物籠子！', '');
+        renderLesson2View();
+      }
+
+      function setL2Feedback(msg, colorHex) {
+        const el = document.getElementById('l2-feedback');
+        el.innerHTML = msg;
+        el.style.color = colorHex || '';
+      }
+
+      function setL2ColorMode(mode) {
+        state.l2.colorMode = mode;
+        state.l2.keyTts = mode === 'color'; // auto-OFF in silver pure reading mode!
+        updateL2ModeButtons();
+        resetLesson2(mode === 'silver'); // shuffle cages in silver challenge!
+      }
+
+      function updateL2ModeButtons() {
+        document.getElementById('l2-mode-color').classList.toggle('on-blue', state.l2.colorMode === 'color');
+        document.getElementById('l2-mode-silver').classList.toggle('on-blue', state.l2.colorMode === 'silver');
+        const ttsBtn = document.getElementById('l2-key-tts');
+        ttsBtn.classList.toggle('on', state.l2.keyTts);
+        ttsBtn.textContent = state.l2.keyTts ? '🔊 點鑰匙發音：開' : '🔇 點鑰匙發音：關';
+      }
+
+      function getKeyIconSVG(hex, isSilver) {
+        const fill = isSilver ? '#64748b' : hex;
+        return `
+          <svg viewBox="0 0 32 32" class="w-7 h-7 shrink-0" aria-hidden="true">
+            <g transform="rotate(-38 16 16)">
+              <circle cx="10" cy="16" r="6" fill="none" stroke="${fill}" stroke-width="3.6"/>
+              <rect x="15" y="14.2" width="14" height="3.6" rx="1.6" fill="${fill}"/>
+              <rect x="21.5" y="17.2" width="2.8" height="4.5" rx="1" fill="${fill}"/>
+              <rect x="25.5" y="17.2" width="2.8" height="3.5" rx="1" fill="${fill}"/>
+            </g>
+          </svg>`;
+      }
+
+      function renderLesson2View() {
+        const l2 = state.l2;
+        const isSilver = l2.colorMode === 'silver';
+        document.getElementById('l2-count').textContent = `已開鎖 ${l2.unlocked.size} / 6`;
+
+        const selBadge = document.getElementById('l2-selected-badge');
+        if (l2.selectedKeyId) {
+          const sel = ANIMAL_MAP[l2.selectedKeyId];
+          selBadge.textContent = `手中鑰匙：${getDisplayWord(sel)}`;
+          selBadge.classList.remove('hidden');
+        } else {
+          selBadge.classList.add('hidden');
+        }
+
+        // Render 6 cages (bars cleanly confined to the animal art window)
+        const cagesEl = document.getElementById('l2-cages');
+        cagesEl.innerHTML = l2.cageOrder.map((id, idx) => {
+          const a = ANIMAL_MAP[id];
+          const open = l2.unlocked.has(id);
+          const barColor = isSilver ? '#64748b' : a.cageHex;
+          const borderColor = open ? '#16a34a' : (isSilver ? '#64748b' : a.cageHex);
+          const bg = open ? '#f0fdf4' : (isSilver ? 'var(--content, #f1f5f9)' : a.cageBg);
+          return `
+            <button type="button" data-cage-id="${id}"
+              class="pressable relative rounded-2xl p-2 sm:p-3 overflow-hidden flex flex-col items-center justify-between gap-1 min-h-[155px] sm:min-h-[178px] transition-all ${open ? 'cage-unlocked' : ''}"
+              style="background:${bg}; border: 3px solid ${borderColor};">
+              <div class="w-full flex items-center justify-between text-xs font-extrabold z-10 px-0.5">
+                <span class="px-1.5 py-0.5 rounded-md shadow-sm" style="background:#ffffff; color:#334155;">#${idx + 1}</span>
+                <span class="px-2 py-0.5 rounded-md shadow-sm" style="background:${open ? '#bbf7d0' : '#ffffff'}; color:${open ? '#14532d' : '#334155'};">
+                  ${open ? '🎉 溜出來了！' : (isSilver ? '🔒' : `🔒 ${a.colorName}`)}
+                </span>
+              </div>
+              <div class="relative w-full h-24 sm:h-28 flex items-center justify-center rounded-xl overflow-hidden" style="background:rgba(255,255,255,0.42);">
+                <div class="w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center">
+                  ${getAnimalSVG(id)}
+                </div>
+                <!-- Cage bars confined cleanly to the animal window -->
+                <div class="cage-bars" aria-hidden="true">
+                  <span class="cage-bar" style="background:${barColor};"></span>
+                  <span class="cage-bar" style="background:${barColor};"></span>
+                  <span class="cage-bar" style="background:${barColor};"></span>
+                  <span class="cage-bar" style="background:${barColor};"></span>
+                </div>
+              </div>
+              <div class="font-kid text-base sm:text-lg font-black z-10 min-h-[24px] px-2 rounded-md" style="color:${open ? '#15803d' : '#475569'};">
+                ${open ? renderWordHTML(a) : '🔒 ? ? ?'}
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        cagesEl.querySelectorAll('[data-cage-id]').forEach(btn => {
+          btn.addEventListener('click', () => handleCageTap(btn.dataset.cageId, btn));
+        });
+
+        // Render 6 key buttons with color-matched inline SVG key icons
+        const keysEl = document.getElementById('l2-keys');
+        keysEl.innerHTML = l2.keyOrder.map(id => {
+          const a = ANIMAL_MAP[id];
+          const used = l2.unlocked.has(id);
+          const selected = l2.selectedKeyId === id;
+          const keyStyle = isSilver
+            ? ''
+            : `background:${a.cageBg}; border-color:${a.cageHex}; color:${a.cageText};`;
+          return `
+            <button type="button" data-key-id="${id}" ${used ? 'disabled' : ''}
+              class="key-btn pressable rounded-2xl px-3 py-3 border-2 flex items-center justify-center gap-2 min-h-[60px] shadow-sm ${isSilver ? 'silver-key' : ''} ${selected ? 'selected' : ''} ${used ? 'used' : ''}"
+              style="${keyStyle}">
+              ${used ? '<span class="text-xl shrink-0" aria-hidden="true">✅</span>' : getKeyIconSVG(a.cageHex, isSilver)}
+              <span class="font-kid text-xl sm:text-2xl font-black">${renderWordHTML(a)}</span>
+            </button>
+          `;
+        }).join('');
+
+        keysEl.querySelectorAll('[data-key-id]').forEach(btn => {
+          btn.addEventListener('click', () => handleKeyTap(btn.dataset.keyId));
+        });
+      }
+
+      function handleKeyTap(keyId) {
+        if (state.l2.unlocked.has(keyId)) return;
+        state.l2.selectedKeyId = keyId;
+        sfxKeyTap();
+        const a = ANIMAL_MAP[keyId];
+        if (state.l2.keyTts) {
+          speak(a.word);
+        }
+        setL2Feedback(`選好了「<span class="font-kid font-black">${escapeHtml(getDisplayWord(a))}</span>」鑰匙！快點上方對應的籠子開鎖！`, '#1d4ed8');
+        renderLesson2View();
+      }
+
+      function handleCageTap(cageId, btnEl) {
+        const l2 = state.l2;
+        if (l2.unlocked.has(cageId)) {
+          speak(`Good night, ${ANIMAL_MAP[cageId].word}!`);
+          return;
+        }
+        if (!l2.selectedKeyId) {
+          sfxRetry();
+          setL2Feedback('先點下面一把鑰匙喔！🗝️', '#b45309');
+          return;
+        }
+        const keyAnimal = ANIMAL_MAP[l2.selectedKeyId];
+        const cageAnimal = ANIMAL_MAP[cageId];
+        if (l2.selectedKeyId === cageId) {
+          l2.unlocked.add(cageId);
+          l2.selectedKeyId = null;
+          sfxUnlock();
+          speak(`Good night, ${cageAnimal.word}!`);
+          setL2Feedback(`🎉 Click! 開鎖成功！<span class="font-kid font-black">Good night, ${escapeHtml(getDisplayWord(cageAnimal))}!</span>`, '#15803d');
+          renderLesson2View();
+          if (l2.unlocked.size === 6) {
+            showLesson2Parade();
+          }
+        } else {
+          sfxRetry();
+          btnEl.classList.remove('shake');
+          void btnEl.offsetWidth;
+          btnEl.classList.add('shake');
+          let tip = `再找找看！手中鑰匙是 <strong>${escapeHtml(getDisplayWord(keyAnimal).slice(0, 2))}</strong> 開頭喔！`;
+          if ((keyAnimal.id === 'gorilla' && cageAnimal.id === 'giraffe') ||
+              (keyAnimal.id === 'giraffe' && cageAnimal.id === 'gorilla')) {
+            tip = '哇！都是 G 開頭的陷阱！記得分辨 <strong>Go</strong>（大猩猩）和 <strong>Gi</strong>＋<strong>ff</strong>（長頸鹿）喔！';
+          }
+          setL2Feedback(tip, '#c2410c');
+        }
+      }
+
+      function showLesson2Parade() {
+        const paradeEl = document.getElementById('l2-parade');
+        paradeEl.innerHTML = MAIN_6.map((a, idx) =>
+          `<div class="w-14 h-14 sm:w-20 sm:h-20 shrink-0 march-anim" style="animation-delay:${idx * 0.12}s;">${getAnimalSVG(a.id)}</div>`
+        ).join('') + `<div class="w-11 h-11 sm:w-14 sm:h-14 shrink-0 march-anim" style="animation-delay:0.75s;">${getAnimalSVG('mouse')}</div>`;
+        document.getElementById('l2-done').classList.remove('hidden');
+        document.getElementById('l2-challenge-silver').classList.toggle('hidden', state.l2.colorMode === 'silver');
+        sfxFanfare();
+      }
+
+      document.getElementById('l2-mode-color').addEventListener('click', () => setL2ColorMode('color'));
+      document.getElementById('l2-mode-silver').addEventListener('click', () => setL2ColorMode('silver'));
+      document.getElementById('l2-key-tts').addEventListener('click', () => {
+        state.l2.keyTts = !state.l2.keyTts;
+        updateL2ModeButtons();
+      });
+      document.getElementById('l2-shuffle-btn').addEventListener('click', () => resetLesson2(true));
+      document.getElementById('l2-reset-btn').addEventListener('click', () => resetLesson2(true));
+      document.getElementById('l2-goodnight-zoo').addEventListener('click', () => speak('Good night, zoo!'));
+      document.getElementById('l2-challenge-silver').addEventListener('click', () => setL2ColorMode('silver'));
+
+      // ============================================================
+      // 8. LESSON 3: 黑暗手電筒 (Pure Sight-Word Recognition)
+      // ============================================================
+      function initLesson3(mode = state.l3.mode) {
+        const l3 = state.l3;
+        l3.mode = mode;
+        l3.round = 0;
+        l3.score = 0;
+        l3.totalRounds = mode === 'A' ? 8 : 6;
+        // Build fair deck covering all 6 animals (+ gorilla/giraffe extra in 8-round Mode A!)
+        let deck = shuffle(MAIN_6);
+        if (l3.totalRounds === 8) {
+          deck = deck.concat(shuffle([ANIMAL_MAP.gorilla, ANIMAL_MAP.giraffe]));
+        }
+        l3.deck = deck;
+
+        const btnA = document.getElementById('l3-mode-a');
+        const btnB = document.getElementById('l3-mode-b');
+        if (mode === 'A') {
+          btnA.style.cssText = 'background:#facc15; color:#0f172a;';
+          btnB.style.cssText = 'background:#1e293b; color:#cbd5e1; border:1px solid #475569;';
+        } else {
+          btnB.style.cssText = 'background:#facc15; color:#0f172a;';
+          btnA.style.cssText = 'background:#1e293b; color:#cbd5e1; border:1px solid #475569;';
+        }
+
+        document.getElementById('l3-stage').classList.remove('hidden');
+        document.getElementById('l3-done').classList.add('hidden');
+        nextLesson3Round();
+      }
+
+      function buildLesson3Options(target) {
+        const chosen = [target];
+        // ALWAYS pair gorilla <-> giraffe to train Go- vs Gi-ff!
+        if (target.id === 'gorilla') chosen.push(ANIMAL_MAP.giraffe);
+        if (target.id === 'giraffe') chosen.push(ANIMAL_MAP.gorilla);
+        const rest = shuffle(MAIN_6.filter(a => !chosen.some(c => c.id === a.id)));
+        while (chosen.length < 3) chosen.push(rest.pop());
+        return shuffle(chosen);
+      }
+
+      function nextLesson3Round() {
+        const l3 = state.l3;
+        if (l3.round >= l3.totalRounds) {
+          document.getElementById('l3-stage').classList.add('hidden');
+          document.getElementById('l3-done').classList.remove('hidden');
+          document.getElementById('l3-summary-text').textContent =
+            `這次一共得到 ${l3.score} / ${l3.totalRounds} 顆星！全班眼神超厲害！`;
+          sfxFanfare();
+          return;
+        }
+        l3.target = l3.deck[l3.round];
+        l3.options = buildLesson3Options(l3.target);
+        l3.answered = false;
+        l3.firstTry = true;
+        document.getElementById('l3-next-btn').classList.add('hidden');
+        document.getElementById('l3-feedback').textContent = '先看清楚字，不要猜太快喔！';
+        document.getElementById('l3-feedback').style.color = '#cbd5e1';
+        renderLesson3View();
+      }
+
+      function getAnimalSilhouetteSVG(id) {
+        // Strip the circular soft backdrop so the animal's true silhouette (ears, trunk, neck, shell, mane) peeks in the moonlight
+        return getAnimalSVG(id).replace(/<circle\s+cx="80"\s+cy="84"\s+r="64"\s+fill="[^"]*"\s*\/>/, '');
+      }
+
+      function renderLesson3View() {
+        const l3 = state.l3;
+        if (!l3.target) return;
+        document.getElementById('l3-score').textContent = `⭐ ${l3.score}`;
+        document.getElementById('l3-round-text').textContent = `${Math.min(l3.round + 1, l3.totalRounds)} / ${l3.totalRounds}`;
+
+        const labelEl = document.getElementById('l3-prompt-label');
+        const mainEl = document.getElementById('l3-prompt-main');
+        const optEl = document.getElementById('l3-options');
+
+        if (l3.mode === 'A') {
+          labelEl.textContent = '🔦 誰躲在黑漆漆的房間裡？看字＋影子照手電筒！';
+          mainEl.innerHTML = `
+            <div class="font-kid text-4xl sm:text-6xl font-black tracking-wide py-1" style="color:#ffffff;">
+              ${renderWordHTML(l3.target)}
+            </div>`;
+
+          optEl.innerHTML = l3.options.map(animal => {
+            const litCorrect = l3.answered && animal.id === l3.target.id;
+            return `
+              <button type="button" data-l3-id="${animal.id}"
+                class="flash-spot pressable relative rounded-3xl p-3 flex flex-col items-center justify-center min-h-[180px] sm:min-h-[215px] ${litCorrect ? 'lit-correct' : ''}">
+                <div class="l3-eye-layer relative w-32 h-32 flex items-center justify-center ${litCorrect ? 'hidden' : ''}">
+                  <div class="moon-silhouette w-28 h-28 sm:w-32 sm:h-32 pointer-events-none">
+                    ${getAnimalSilhouetteSVG(animal.id)}
+                  </div>
+                  <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                    ${getGlowingEyesSVG(animal)}
+                  </div>
+                </div>
+                <div class="l3-animal-layer w-28 h-28 sm:w-32 sm:h-32 flex items-center justify-center ${litCorrect ? 'pop-in' : 'hidden'}">
+                  ${getAnimalSVG(animal.id)}
+                </div>
+                <div class="l3-caption text-sm font-extrabold mt-1 min-h-[22px]" style="color:${litCorrect ? '#0f172a' : '#94a3b8'};">
+                  ${litCorrect ? `🔦 ${getDisplayWord(animal)} (${animal.zh})` : '點我照手電筒'}
+                </div>
+              </button>`;
+          }).join('');
+        } else {
+          labelEl.textContent = '👀 手電筒照到了牠！下面哪一個是牠的英文名字？';
+          mainEl.innerHTML = `
+            <div class="rounded-full p-2 w-32 h-32 sm:w-36 sm:h-36 flex items-center justify-center shadow-lg" style="background:radial-gradient(circle, #fef9c3 0%, #fde047 68%, #eab308 100%); box-shadow:0 0 30px rgba(250,204,21,0.4);">
+              ${getAnimalSVG(l3.target.id)}
+            </div>`;
+
+          optEl.innerHTML = l3.options.map(animal => {
+            const litCorrect = l3.answered && animal.id === l3.target.id;
+            return `
+              <button type="button" data-l3-id="${animal.id}"
+                class="pressable rounded-3xl p-4 flex flex-col items-center justify-center min-h-[104px] sm:min-h-[126px] font-kid text-3xl sm:text-4xl font-black transition-all"
+                style="background:${litCorrect ? '#fef08a' : '#1e293b'}; color:${litCorrect ? '#0f172a' : '#f8fafc'}; border:3px solid ${litCorrect ? '#facc15' : '#475569'};">
+                <span>${renderWordHTML(animal)}</span>
+                ${litCorrect ? `<span class="text-sm font-bold mt-1" style="color:#422006;">${animal.zh} ✅</span>` : ''}
+              </button>`;
+          }).join('');
+        }
+
+        optEl.querySelectorAll('[data-l3-id]').forEach(btn => {
+          btn.addEventListener('click', () => handleLesson3Pick(btn.dataset.l3Id, btn));
+        });
+      }
+
+      function handleLesson3Pick(pickedId, btnEl) {
+        const l3 = state.l3;
+        if (l3.answered) {
+          speak(`Good night, ${l3.target.word}!`);
+          return;
+        }
+        const fb = document.getElementById('l3-feedback');
+        if (pickedId === l3.target.id) {
+          l3.answered = true;
+          if (l3.firstTry) l3.score += 1;
+          sfxSuccess();
+          speak(`Good night, ${l3.target.word}!`);
+          fb.innerHTML = `✨ 找到了！<span class="font-kid">Good night, ${escapeHtml(getDisplayWord(l3.target))}!</span>`;
+          fb.style.color = '#fde047';
+          document.getElementById('l3-next-btn').classList.remove('hidden');
+          renderLesson3View();
+        } else {
+          l3.firstTry = false;
+          sfxRetry();
+          const wrongAnimal = ANIMAL_MAP[pickedId];
+          btnEl.classList.remove('shake');
+          void btnEl.offsetWidth;
+          btnEl.classList.add('shake');
+
+          if (l3.mode === 'A') {
+            // Brief flashlight peek on wrong animal so kids learn visually!
+            btnEl.classList.add('lit-wrong');
+            const eye = btnEl.querySelector('.l3-eye-layer');
+            const ani = btnEl.querySelector('.l3-animal-layer');
+            const cap = btnEl.querySelector('.l3-caption');
+            if (eye && ani && cap) {
+              eye.classList.add('hidden');
+              ani.classList.remove('hidden');
+              cap.textContent = `這是 ${getDisplayWord(wrongAnimal)}喔！`;
+              cap.style.color = '#0f172a';
+            }
+            setTimeout(() => {
+              if (!l3.answered) {
+                btnEl.classList.remove('lit-wrong');
+                if (eye && ani && cap) {
+                  eye.classList.remove('hidden');
+                  ani.classList.add('hidden');
+                  cap.textContent = '再找找看！';
+                  cap.style.color = '#94a3b8';
+                }
+              }
+            }, 1100);
+          }
+
+          let hintMsg = `再仔細看字喔！（剛剛是 ${wrongAnimal.zh} ${getDisplayWord(wrongAnimal)}）`;
+          if ((wrongAnimal.id === 'gorilla' && l3.target.id === 'giraffe') ||
+              (wrongAnimal.id === 'giraffe' && l3.target.id === 'gorilla')) {
+            hintMsg = '小心 Go / Gi 陷阱！找找有沒有長脖子 ff？';
+          }
+          fb.textContent = hintMsg;
+          fb.style.color = '#fdba74';
+        }
+      }
+
+      document.getElementById('l3-mode-a').addEventListener('click', () => initLesson3('A'));
+      document.getElementById('l3-mode-b').addEventListener('click', () => initLesson3('B'));
+      document.getElementById('l3-rescue-btn').addEventListener('click', () => {
+        if (state.l3.target) speak(state.l3.target.word);
+      });
+      document.getElementById('l3-next-btn').addEventListener('click', () => {
+        state.l3.round += 1;
+        nextLesson3Round();
+      });
+      document.getElementById('l3-replay-btn').addEventListener('click', () => initLesson3(state.l3.mode));
+      document.getElementById('l3-switch-btn').addEventListener('click', () => initLesson3(state.l3.mode === 'A' ? 'B' : 'A'));
+
+      // ============================================================
+      // 9. LESSON 4: 晚安大轉盤 (Word-Only Wheel + Flip Check)
+      // ============================================================
+      function getL4Pool() {
+        return state.l4.includeMouse ? ANIMALS : MAIN_6;
+      }
+
+      function renderLesson4Wheel() {
+        const pool = getL4Pool();
+        const n = pool.length;
+        const sliceDeg = 360 / n;
+        const cx = 180;
+        const cy = 180;
+        const r = 164;
+
+        let svg = '';
+        for (let i = 0; i < n; i++) {
+          const a = pool[i];
+          const startDeg = -90 + i * sliceDeg;
+          const endDeg = -90 + (i + 1) * sliceDeg;
+          const midDeg = startDeg + sliceDeg / 2;
+
+          const startRad = (startDeg * Math.PI) / 180;
+          const endRad = (endDeg * Math.PI) / 180;
+          const x1 = cx + r * Math.cos(startRad);
+          const y1 = cy + r * Math.sin(startRad);
+          const x2 = cx + r * Math.cos(endRad);
+          const y2 = cy + r * Math.sin(endRad);
+          const largeArc = sliceDeg > 180 ? 1 : 0;
+
+          const completed = state.l4.completed.has(a.id);
+          const fill = completed ? '#94a3b8' : a.sliceBg;
+          const textFill = completed ? '#f8fafc' : a.sliceText;
+          const label = getDisplayWord(a);
+
+          // Position text radially and keep upright
+          const normMid = ((midDeg % 360) + 360) % 360;
+          const flip = normMid > 90 && normMid < 270;
+          const textAngle = flip ? midDeg + 180 : midDeg;
+          const textRadius = 99;
+          const midRad = (midDeg * Math.PI) / 180;
+          const tx = cx + textRadius * Math.cos(midRad);
+          const ty = cy + textRadius * Math.sin(midRad);
+          const fontSize = label.length >= 8 ? 16 : (label.length >= 7 ? 17 : 19);
+
+          svg += `
+            <path d="M ${cx} ${cy} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z"
+              fill="${fill}" stroke="#ffffff" stroke-width="3" />
+            <text x="${tx.toFixed(2)}" y="${ty.toFixed(2)}"
+              transform="rotate(${textAngle.toFixed(2)} ${tx.toFixed(2)} ${ty.toFixed(2)})"
+              fill="${textFill}"
+              text-anchor="middle" dominant-baseline="central"
+              font-size="${fontSize}" font-weight="900"
+              font-family="Chalkboard SE, Arial Rounded MT Bold, ui-rounded, sans-serif"
+              opacity="${completed ? '0.68' : '1'}">${escapeHtml(label)}</text>
+          `;
+        }
+
+        const rotor = document.getElementById('l4-wheel-rotor');
+        rotor.innerHTML = svg;
+        rotor.style.transform = `rotate(${state.l4.rotation}deg)`;
+      }
+
+      function renderLesson4Card() {
+        const l4 = state.l4;
+        const flipInner = document.getElementById('l4-flip-inner');
+        const kicker = document.getElementById('l4-card-kicker');
+        const wordEl = document.getElementById('l4-word-display');
+        const frontActions = document.getElementById('l4-front-actions');
+        const sentPrompt = document.getElementById('l4-sentence-prompt');
+
+        if (l4.cardState === 'idle') {
+          flipInner.classList.remove('is-flipped');
+          kicker.textContent = '👇 點左邊「轉一下！」叫出下一位動物';
+          wordEl.textContent = '? ? ?';
+          sentPrompt.innerHTML = '請唸出：<span class="font-kid text-base">Good night, ______!</span>';
+          frontActions.classList.add('hidden');
+          frontActions.classList.remove('flex');
+        } else if (l4.cardState === 'spinning') {
+          flipInner.classList.remove('is-flipped');
+          kicker.textContent = '🎡 轉盤轉啊轉⋯⋯';
+          wordEl.textContent = '• • •';
+          sentPrompt.textContent = '會是哪一隻動物呢？';
+          frontActions.classList.add('hidden');
+          frontActions.classList.remove('flex');
+        } else if (l4.cardState === 'word' && l4.currentAnimal) {
+          flipInner.classList.remove('is-flipped');
+          kicker.textContent = l4.currentAnimal.bonus ? '🍌 哇！轉到神祕彩蛋字！' : '📖 小幫手請大聲唸出來！';
+          wordEl.innerHTML = renderWordHTML(l4.currentAnimal);
+          sentPrompt.innerHTML = `請唸出：<span class="font-kid text-base">Good night, ${escapeHtml(getDisplayWord(l4.currentAnimal))}!</span>`;
+          frontActions.classList.remove('hidden');
+          frontActions.classList.add('flex');
+        } else if (l4.cardState === 'revealed' && l4.currentAnimal) {
+          const a = l4.currentAnimal;
+          document.getElementById('l4-reveal-badge').textContent = a.bonus ? '🍌 彩蛋驚喜！抓到偷香蕉的小老鼠！' : '✨ 翻牌揭曉！';
+          document.getElementById('l4-reveal-art').innerHTML = getAnimalSVG(a.id);
+          document.getElementById('l4-reveal-word').innerHTML = renderWordHTML(a);
+          document.getElementById('l4-reveal-zh').textContent = `${a.zh}・Good night, ${a.word}!`;
+          flipInner.classList.add('is-flipped');
+        }
+      }
+
+      function renderLesson4Tracker() {
+        const pool = getL4Pool();
+        const doneCount = pool.filter(a => state.l4.completed.has(a.id)).length;
+        document.getElementById('l4-progress-badge').textContent = `已回籠 ${doneCount} / ${pool.length}`;
+        document.getElementById('l4-tracker-text').textContent = `${doneCount} / ${pool.length}`;
+        document.getElementById('l4-all-done').classList.toggle('hidden', doneCount < pool.length);
+
+        const tracker = document.getElementById('l4-tracker');
+        tracker.innerHTML = pool.map(a => {
+          const done = state.l4.completed.has(a.id);
+          return `
+            <button type="button" data-l4-track="${a.id}" ${done ? '' : 'disabled'}
+              class="rounded-xl p-2 flex flex-col items-center justify-center gap-0.5 text-center transition-all min-h-[68px]"
+              style="background:${done ? '#dcfce7' : 'var(--card, #ffffff)'}; border:2px solid ${done ? '#16a34a' : 'var(--border, #e2e8f0)'}; opacity:${done ? '1' : '0.68'};">
+              <div class="w-9 h-9 flex items-center justify-center">
+                ${done ? getAnimalSVG(a.id) : '<span class="text-lg">🛏️</span>'}
+              </div>
+              <span class="font-kid text-xs font-extrabold leading-tight" style="color:${done ? '#14532d' : 'var(--muted-foreground, #64748b)'};">
+                ${done ? `${getDisplayWord(a)} ✅` : getDisplayWord(a)}
+              </span>
+            </button>`;
+        }).join('');
+
+        tracker.querySelectorAll('[data-l4-track]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const a = ANIMAL_MAP[btn.dataset.l4Track];
+            if (a) speak(`Good night, ${a.word}!`);
+          });
+        });
+      }
+
+      let tickTimer = null;
+      function spinLesson4Wheel() {
+        const l4 = state.l4;
+        if (l4.spinning) return;
+
+        const pool = getL4Pool();
+        const remaining = pool.filter(a => !l4.completed.has(a.id));
+        const pickFrom = remaining.length > 0 ? remaining : pool;
+        const chosen = pickFrom[Math.floor(Math.random() * pickFrom.length)];
+        const idx = pool.findIndex(a => a.id === chosen.id);
+        const sliceDeg = 360 / pool.length;
+
+        // Compute EXACT angle so midpoint of slice idx lands at 12 o'clock (-90deg)
+        const targetMod = (360 - (((idx + 0.5) * sliceDeg) % 360)) % 360;
+        const currentMod = ((l4.rotation % 360) + 360) % 360;
+        const delta = (targetMod - currentMod + 360) % 360;
+        // 5 full spins + delta to land squarely on chosen slice midpoint
+        l4.rotation += 5 * 360 + delta;
+        l4.spinning = true;
+        l4.currentAnimal = chosen;
+        l4.cardState = 'spinning';
+
+        const spinBtn = document.getElementById('l4-spin-btn');
+        spinBtn.disabled = true;
+        spinBtn.style.opacity = '0.65';
+        renderLesson4Card();
+
+        const rotor = document.getElementById('l4-wheel-rotor');
+        rotor.style.transition = 'transform 2.6s cubic-bezier(0.16, 0.88, 0.24, 1)';
+        rotor.style.transform = `rotate(${l4.rotation}deg)`;
+
+        // Gentle tick sounds during spin
+        let tickCount = 0;
+        clearInterval(tickTimer);
+        tickTimer = setInterval(() => {
+          tickCount += 1;
+          sfxTick();
+          if (tickCount >= 14) clearInterval(tickTimer);
+        }, 160);
+
+        setTimeout(() => {
+          clearInterval(tickTimer);
+          l4.spinning = false;
+          l4.cardState = 'word';
+          spinBtn.disabled = false;
+          spinBtn.style.opacity = '1';
+          playTone(659.25, 0.14, 0, 'triangle', 0.12);
+          playTone(783.99, 0.18, 0.09, 'triangle', 0.12);
+          renderLesson4Card();
+        }, 2650);
+      }
+
+      function setL4Mode(includeMouse) {
+        if (state.l4.spinning) return;
+        state.l4.includeMouse = includeMouse;
+        state.l4.completed.clear();
+        state.l4.currentAnimal = null;
+        state.l4.cardState = 'idle';
+        state.l4.rotation = -((360 / getL4Pool().length) / 2);
+        document.getElementById('l4-mode-7').classList.toggle('on-blue', includeMouse);
+        document.getElementById('l4-mode-6').classList.toggle('on-blue', !includeMouse);
+        const rotor = document.getElementById('l4-wheel-rotor');
+        rotor.style.transition = 'none';
+        renderLesson4Wheel();
+        renderLesson4Card();
+        renderLesson4Tracker();
+        // restore smooth transition next frame
+        requestAnimationFrame(() => {
+          rotor.style.transition = 'transform 2.6s cubic-bezier(0.16, 0.88, 0.24, 1)';
+        });
+      }
+
+      document.getElementById('l4-spin-btn').addEventListener('click', spinLesson4Wheel);
+      document.getElementById('l4-flip-btn').addEventListener('click', () => {
+        if (!state.l4.currentAnimal) return;
+        state.l4.cardState = 'revealed';
+        if (state.l4.currentAnimal.bonus) sfxFanfare();
+        else sfxSuccess();
+        speak(`Good night, ${state.l4.currentAnimal.word}!`);
+        renderLesson4Card();
+      });
+      document.getElementById('l4-rescue-btn').addEventListener('click', () => {
+        if (state.l4.currentAnimal) speak(state.l4.currentAnimal.word);
+      });
+      document.getElementById('l4-pass-btn').addEventListener('click', () => {
+        if (!state.l4.currentAnimal) return;
+        state.l4.completed.add(state.l4.currentAnimal.id);
+        state.l4.cardState = 'idle';
+        state.l4.currentAnimal = null;
+        sfxUnlock();
+        renderLesson4Wheel();
+        renderLesson4Card();
+        renderLesson4Tracker();
+        const pool = getL4Pool();
+        if (pool.every(a => state.l4.completed.has(a.id))) {
+          sfxFanfare();
+          speak('Good night, zoo!');
+        }
+      });
+      document.getElementById('l4-keep-btn').addEventListener('click', () => {
+        state.l4.cardState = 'idle';
+        state.l4.currentAnimal = null;
+        renderLesson4Card();
+      });
+      document.getElementById('l4-mode-7').addEventListener('click', () => setL4Mode(true));
+      document.getElementById('l4-mode-6').addEventListener('click', () => setL4Mode(false));
+      document.getElementById('l4-reset-btn').addEventListener('click', () => setL4Mode(state.l4.includeMouse));
+
+      // ============================================================
+      // 10. Boot all lessons cleanly
+      // ============================================================
+      updateGlobalToggleUI();
+      initLesson1(3, false); // no unsolicited audio before first user gesture
+      updateL2ModeButtons();
+      renderLesson2View();
+      initLesson3('A');
+      setL4Mode(true);
+    })();
+  </script>
+</body>
+</html>
